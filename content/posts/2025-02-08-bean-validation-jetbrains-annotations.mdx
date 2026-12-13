@@ -1,62 +1,493 @@
 ---
-title: "Bean Validation 과 jetbrains annotations"
-description: "Bean Validation과 정적 분석용 null 어노테이션의 차이를 정리."
+title: "Bean Validation과 nullness 어노테이션, 그리고 JSpecify"
+description: "Bean Validation과 nullness 어노테이션은 하는 일이 다르다. nullness 어노테이션이 난립한 이유와 JSpecify가 나온 배경, 누가 만드는지, Bean Validation과 함께 써야 하는 이유, Kafka 리스너에서 Bean Validation이 실제로 돌게 하는 법을 정리했다."
 date: "2025-02-08"
 published: true
 category: "java-spring"
-tags: ["java", "intellij"]
+tags: ["java", "spring", "kafka"]
 ---
 
-## Bean Validation?
+> 2025-02에 쓴 글을 2026-12에 보강했다.
+> 처음 글은 "JSpecify는 좀 더 주목할 만하다"로 끝났다. 이번에는 그 뒷이야기를 붙였다.
+
+## 들어가며
+
+`@NotNull`이라는 이름의 어노테이션은 여러 개다.
+import 한 줄에 따라 실행 중 값 검사가 되기도 하고, IDE 경고가 되기도 하고, 아무 일도 안 일어나기도 한다.
+
+다음 순서로 살펴본다.
+
+1. Bean Validation
+2. nullness 어노테이션(Bean Validation이 아닌 것들)과, 그것들이 난립한 사정
+3. JSpecify가 나온 이유
+4. JSpecify를 누가 만드는지 (써도 되는지 판단할 근거)
+5. JSpecify와 Bean Validation의 역할 차이, 그리고 둘 다 써야 하는 이유
+6. Kafka 리스너에서 Bean Validation이 실제로 돌게 하려면
+7. NullAway로 검사하기
+
+## 1. Bean Validation (JSR 303 / 380)
 
 Jakarta Bean Validation은 **표준 명세**다.
-Hibernate Validator는 **구현체**다.
-(reference implementation이라고 봐도 된다)
+Hibernate Validator는 그 **구현체**다(참조 구현).
 
-대표적으로 `@NotNull` 같은 어노테이션이 있다.
-Spring Web을 쓰면 익숙하다.
-`@Valid`를 붙이면 자동으로 검사가 동작한다.
-객체 그래프를 타며 복잡한 객체도 검사할 수 있다.
+| 버전 | 명세 번호 | 패키지 |
+|---|---|---|
+| 1.0 (2009) | JSR 303 | `javax.validation` |
+| 1.1 (2013) | JSR 349 | `javax.validation` |
+| 2.0 (2017) | JSR 380 | `javax.validation` |
+| 3.0 이후 | Jakarta EE 명세 (JSR 번호 없음) | `jakarta.validation` |
 
-Spring이 없어도 `Validator` 인터페이스로 검사할 수 있도록 구현돼 있다.
-Spring은 DTO 바인딩 과정에서 검사를 수행하고,
-문제가 있으면 `MethodArgumentNotValidException`을 던지도록 잘 추상화해 둔 것이다.
+흔히 "JSR 303"이라고 부르는 게 이것이다.
+Java EE가 Eclipse 재단으로 넘어가면서 3.0부터는 Jakarta 명세가 됐고, 패키지도 `jakarta.validation`으로 바뀌었다.
+Spring Boot 3 이상은 `jakarta.validation`을 쓴다.
 
-`@Email`, `@CreditCardNumber` 같은 어노테이션도 존재한다.
-이미 생성된 객체의 포맷이나 유효성 검증에 적합하다.
+대표 어노테이션은 `@NotNull`, `@NotBlank`, `@Size`, `@Email`, `@Min` 같은 것들이다.
+명세에서는 이것들을 **제약 어노테이션(constraint annotation)**이라고 부른다.
+null 여부뿐 아니라 빈 문자열, 길이, 형식, 숫자 범위까지 본다.
 
-## 다른 null 어노테이션들
+**Bean Validation은 누군가 `Validator.validate()`를 불러야 동작한다.**
 
-Bean Validation에도 `@NotNull`이 있다.
-그래서 다른 도구의 어노테이션과 헷갈리기 쉽다.
+- Spring MVC는 컨트롤러 파라미터에 `@Valid`가 있으면 바인딩하면서 대신 불러 준다. 위반이 있으면 `MethodArgumentNotValidException`을 던진다.
+- Spring이 없어도 `Validator`를 직접 만들어 부를 수 있다.
+- 아무도 부르지 않으면 어노테이션은 그냥 붙어만 있다.
 
-예를 들어:
-1. JetBrains `@NotNull`
-2. Lombok `@NonNull`
-3. JSpecify `@Nullable`, `@NonNull`, `@NullMarked`, `@NullUnmarked`
+그리고 **이미 만들어진 객체**를 검사한다.
+객체를 만드는 순간 막는 게 아니라, 만든 뒤에 "이 값들이 규칙에 맞나"를 본다.
 
-이 도구들은 **정적 분석**과 **null 안정성 체크**에 더 가깝다.
-예를 들어 `void setName(@NotNull String name)`에 `setName(null)`을 넣으면
-IDEA가 경고를 띄운다.
+## 2. nullness 어노테이션 — 표준(JSR 305)이 멈춘 뒤 제각각
+
+같은 `@NotNull`, `@Nullable`이라는 이름으로 전혀 다른 일을 하는 어노테이션들이 있다.
+이것들을 묶어 **nullness 어노테이션**(또는 nullability 어노테이션)이라고 부른다.
+JSpecify와 Checker Framework는 nullness, Kotlin과 Spring 문서는 nullability라는 말을 쓰는데 뜻은 같다.
+
+| 어노테이션 | 만든 곳 | 하는 일 |
+|---|---|---|
+| `javax.annotation.Nonnull`, `@Nullable`, `@CheckForNull` | JSR 305 (FindBugs 진영) | 정적 분석 힌트 |
+| `org.jetbrains.annotations.NotNull`, `@Nullable` | JetBrains | IntelliJ 경고, Kotlin이 읽음 |
+| `androidx.annotation.NonNull`, `@Nullable` | Android | Android Lint |
+| `org.springframework.lang.NonNull`, `@Nullable`, `@NonNullApi` | Spring (5.0부터) | Spring API의 null 여부 표시 |
+| `org.checkerframework.checker.nullness.qual.Nullable` | Checker Framework | 컴파일 때 검사 |
+| `org.eclipse.jdt.annotation.NonNull`, `@Nullable` | Eclipse | Eclipse 컴파일러 검사 |
+| `lombok.NonNull` | Lombok | 컴파일 때 null 검사 코드를 **만들어 넣는다**. 실행 중 NPE |
+
+Lombok을 빼면 모두 **코드를 보는 도구에게 주는 정보**다.
+실행 중에는 아무것도 하지 않는다.
+예를 들어 `void setName(@NotNull String name)`에 `setName(null)`을 넣으면 IntelliJ가 경고를 띄우지만, 실행하면 그대로 null이 들어간다.
 
 > IntelliJ IDEA recognizes popular Java annotations and takes them into account when analyzing code
-> https://www.jetbrains.com/help/idea/annotating-source-code.html#contract-annotations
+> — [Annotations | IntelliJ IDEA Documentation](https://www.jetbrains.com/help/idea/annotating-source-code.html)
 
-Lombok은 바이트코드 조작으로 null 입력 시 예외를 추가해 주기도 한다.
+### 왜 이렇게 난잡해졌나
 
-## 종합
+원래는 **JSR 305**가 이 표준이 될 예정이었다.
+그런데 JSR 305는 최종안 없이 멈췄다(Dormant).
+FindBugs 쪽이 낸 `jsr305.jar`가 널리 퍼졌지만 공식 명세가 아니었고, 마지막 버전은 2017년에 나온 3.0.2다.
 
-검사 시점, 바이트코드 조작 여부, IDEA 정적 분석 기준으로 나눌 수 있겠다.
+표준이 없으니 각 도구가 자기 어노테이션을 만들었다.
+이름만 여러 개가 된 게 아니다.
 
-Bean Validation은 정적 분석을 지원하지 않는다.
-런타임에 `Validator`로 포맷과 유효성을 검사하는 도구다.
-특징은 **객체가 이미 생성된 후** 검사가 이뤄진다는 점이다.
-사전/사후/불변식 용도로 쓰기엔 적합해 보이지 않는다.
+**① 같은 이름, 다른 뜻**
 
-반면 나머지는 컴파일 시점 예외 로직을 추가하거나,
-IDEA에서 힌트를 주는 **정적 도구**에 가깝다.
-객체 생성과 무관하게 인라인 검사를 담당한다.
+JSR 305에는 `@Nullable`과 `@CheckForNull`이 따로 있다.
+`@Nullable`은 "null일 수도 있지만 상황에 따라 다르다"에 가깝고, `@CheckForNull`이 "쓰기 전에 반드시 확인하라"다.
+다른 도구의 `@Nullable`은 보통 후자의 뜻이다.
+같은 단어를 도구마다 다르게 해석했다.
 
-둘 다 사전/사후/불변식 용도로 쓰기엔 아쉬움이 있다.
-일단은 런타임 검사기인지, 컴파일타임 검사기인지로 구분해서 쓰는 게 좋겠다.
-JSpecify는 좀 더 주목할 만하다.
+**② 붙일 수 있는 위치가 다름**
+
+JSR 305는 Java 8 이전에 만들어져 선언(필드, 파라미터, 메서드)에만 붙는다.
+그래서 `List<@Nullable String>`처럼 "리스트는 null이 아니지만 원소는 null일 수 있다"를 적을 수 없다.
+Java 8의 타입 어노테이션(JSR 308, `TYPE_USE`) 이후에 나온 어노테이션은 이걸 적을 수 있다.
+같은 `@Nullable`이라도 어느 패키지 것이냐에 따라 표현할 수 있는 범위가 다르다.
+
+**③ "기본은 null 불가"를 정하는 방법이 제각각**
+
+모든 곳에 `@NonNull`을 붙이는 건 현실적이지 않다.
+그래서 "이 패키지는 기본이 null 불가"라고 정하는 어노테이션이 생겼는데, 이것도 도구마다 다르다.
+
+| 도구 | 기본값 지정 |
+|---|---|
+| JSR 305 | `@ParametersAreNonnullByDefault` (파라미터만) |
+| Spring | `@NonNullApi`, `@NonNullFields` |
+| Eclipse | `@NonNullByDefault` |
+
+**④ 패키지 충돌**
+
+JSR 305의 패키지 `javax.annotation`은 `@PostConstruct` 같은 JSR 250 어노테이션과 패키지 이름이 같다.
+Java 9 모듈 시스템에서는 두 JAR이 같은 패키지를 나눠 가질 수 없어 충돌이 났다.
+
+결국 라이브러리를 만드는 쪽은 "어느 도구에 맞출지"를 골라야 했다.
+도구마다 읽는 어노테이션도, 같은 어노테이션을 해석하는 뜻과 기본값도 달랐기 때문이다.
+여기에 Bean Validation의 `@NotNull`까지 이름이 겹치니, 처음 보는 사람은 더 헷갈린다.
+
+## 3. JSpecify가 나온 이유
+
+JSpecify는 이 문제를 풀려고 여러 회사가 모여 만든 **nullness 어노테이션 표준**이다.
+JSpecify 문서는 이유를 이렇게 설명한다.
+어떤 도구를 만족시키려고 다른 도구를 포기하는 대신, 코드에 어떻게 표기할지에 대한 기준이 하나 있어야 한다는 것이다.
+`javax.annotation`(JSR 305)도 같은 시도였지만 합의에 이르지 못했고 정식으로 나오지도 않았다고 적고 있다.
+— [Start Here | JSpecify](https://jspecify.dev/docs/start-here/)
+
+Spring 쪽 사정도 같다.
+Spring 5(2017)의 nullness 어노테이션은 JSR 305 위에 만들었는데, 명세가 불분명하고 기술적 한계가 있었다.
+그래서 Spring 팀은 특정 검사 도구에 묶이지 않는 해법을 만들려고 구글이 이끄는 작업 그룹에 들어갔고, 그게 JSpecify의 시작이었다고 한다.
+— [Null Safety in Spring applications with JSpecify and NullAway | Spring Blog](https://spring.io/blog/2025/03/10/null-safety-in-spring-apps-with-jspecify-and-null-away)
+
+**JSpecify는 JSR이 아니다.**
+JCP 절차 밖에서 만든 공동 프로젝트다.
+1.0.0은 2024년 7월 Maven Central에 올라왔다.
+
+어노테이션은 네 개가 전부다.
+
+| 어노테이션 | 붙이는 곳 | 뜻 |
+|---|---|---|
+| `@NullMarked` | 패키지, 클래스, 모듈 | 이 안에서는 `@Nullable`이 없는 타입이 모두 null 불가 |
+| `@Nullable` | 타입 | null일 수 있음 |
+| `@NullUnmarked` | 클래스, 메서드 등 | `@NullMarked` 범위에서 잠시 빼기 (도입하는 동안) |
+| `@NonNull` | 타입 | null 불가를 굳이 적기. `@NullMarked` 안에서는 거의 안 쓴다 |
+
+앞의 문제와 비교하면 이렇다.
+
+- **뜻이 하나다.** 어노테이션마다 뜻을 명세로 정했다.
+- **타입에 붙는다(`TYPE_USE`).** `List<@Nullable String>`과 `@Nullable List<String>`을 구분할 수 있다.
+- **기본값 지정이 하나다.** `@NullMarked` 하나로 "기본은 null 불가"를 정한다.
+- **검사 도구와 분리돼 있다.** JSpecify는 어노테이션과 그 뜻만 준다. 검사는 NullAway, IntelliJ, Kotlin 컴파일러 같은 도구가 한다. 어노테이션은 그대로 두고 도구만 바꿀 수 있다.
+
+## 4. 누가 만드나
+
+"또 하나의 `@Nullable`이 늘어난 것 아니냐"는 의심이 들 수 있다.
+JSpecify가 다른 점은 **어노테이션을 읽는 쪽이 같이 만든다**는 것이다.
+
+[About Us | JSpecify](https://jspecify.dev/about)에 올라 있는 참여 조직(2026-12 기준)이다.
+
+| 조직 | 관련 프로젝트 |
+|---|---|
+| Google | Android, Error Prone, Guava |
+| JetBrains | Kotlin, IntelliJ IDEA |
+| Oracle | OpenJDK |
+| Broadcom | Spring |
+| Uber | NullAway |
+| Meta | Infer |
+| Microsoft | Azure SDK for Java |
+| Sonar | SonarQube, SonarCloud, SonarLint |
+| Square | (여러 프로젝트) |
+| PMD Team | PMD |
+| EISOP Team | EISOP |
+
+같은 페이지에 운영 방식도 적혀 있다.
+구글이 회원 조직의 동의를 얻어 이끌고, 결정은 합의로 한다.
+
+JDK, IDE와 Kotlin, Spring, 정적 분석 도구를 만드는 곳이 모두 참여한다.
+우리가 빌드와 IDE에서 이미 쓰는 도구들이다.
+
+이미 쓰는 곳도 있다.
+
+- **Spring**은 Spring Boot 4.0, Framework 7.0과 함께 Data, Security, Batch, Kafka 등 주요 프로젝트의 API에 JSpecify 표기를 붙였다. 옛 `org.springframework.lang`의 nullness 어노테이션은 JSpecify를 쓰라는 뜻으로 deprecated 됐다. — [Null-safe applications with Spring Boot 4 | Spring Blog](https://spring.io/blog/2025/11/12/null-safe-applications-with-spring-boot-4)
+- **Kotlin** 컴파일러는 기본 설정에서 JSpecify 어노테이션과 맞지 않는 코드를 **에러**로 낸다. 그래서 Kotlin에서 Spring API를 쓰면 null 가능 여부가 Kotlin 타입으로 그대로 보인다. — [Calling Java from Kotlin | Kotlin Documentation](https://kotlinlang.org/docs/java-interop.html#jspecify-support)
+- **NullAway**는 JSpecify 모드를 두고, `@NullMarked`가 붙은 코드만 검사하는 옵션을 제공한다.
+
+한 회사가 만든 어노테이션이었다면 그 회사 도구만 읽었을 것이다.
+JSpecify는 읽는 쪽이 같이 정했기 때문에, 하나를 붙여 두면 여러 도구가 같은 뜻으로 읽는다.
+그래서 지금은 JSpecify를 골라도 된다고 본다.
+
+## 5. JSpecify와 Bean Validation — 하는 일이 다르다
+
+둘 다 "null이면 안 된다"를 말할 수 있어서 비슷해 보인다.
+하지만 **JSpecify는 컴파일 때 코드를 보고, Bean Validation은 실행 중에 값을 본다.**
+
+| | JSpecify (+ NullAway) | Bean Validation |
+|---|---|---|
+| 언제 | 컴파일 때 | 실행 중, `validate()`를 부를 때 |
+| 무엇을 | 우리 코드끼리 주고받는 값이 null일 수 있는지 | 밖에서 들어온 값이 규칙에 맞는지 |
+| 범위 | null 여부만 | null, 빈 문자열, 길이, 형식, 범위 |
+| 어기면 | 빌드 실패 | 위반 목록 (보통 400 응답) |
+
+### 왜 둘 다 필요한가
+
+JSpecify만으로는 **밖에서 들어온 null을 못 막는다.**
+
+```java
+// 패키지에 @NullMarked 가 붙어 있다
+public record SignUpRequest(String email, String name) {}
+```
+
+`email`은 null 불가로 선언했다.
+그런데 JSON `{"name":"kim"}`을 Jackson으로 읽으면 `email()`이 **null**이다.
+Jackson은 생성자를 리플렉션으로 부른다.
+컴파일러가 보는 코드 경로가 아니라서 NullAway가 막을 수 없다.
+
+반대로 Bean Validation만으로는 **우리 코드끼리의 약속을 못 지킨다.**
+`validate()`를 부른 곳에서만 검사하고, Bean Validation은 JSpecify 어노테이션을 읽지도 않는다.
+검증 규칙이 없는 객체에 `validate()`를 부르면 필드가 모두 null이어도 위반이 없다.
+그리고 서비스 안쪽 메서드 호출마다 `validate()`를 부를 수는 없다.
+
+그래서 역할을 나눈다.
+
+```
+밖 (HTTP 요청, Kafka 메시지, 외부 API 응답)
+   │
+   ▼  ← 경계: Bean Validation 으로 한 번 검사
+안 (서비스, 도메인)
+      ← JSpecify + NullAway 가 컴파일 때 지킨다. null 확인을 다시 하지 않는다
+```
+
+```java
+public record SignUpRequest(
+        @NotBlank @Email String email,                   // JSpecify: null 불가 / Bean Validation: 비면 안 되고 이메일 형식
+        @NotBlank @Size(max = 20) String name,
+        @Nullable @Size(max = 10) String nickname) {}    // 별명은 없어도 된다. @Size 는 null 이면 통과, 값이 있을 때만 길이를 본다
+```
+
+경계에서 Bean Validation을 통과한 뒤에는 JSpecify의 약속만 믿고 쓴다.
+안쪽 메서드에 `Objects.requireNonNull(param)`을 붙일 필요가 없다.
+null을 넘기는 호출은 NullAway가 빌드에서 막는다.
+
+| JSpecify를 들이면 안 써도 되는 것 | 계속 써야 하는 것 |
+|---|---|
+| JSR 305, JetBrains, Spring의 옛 nullness 어노테이션 → JSpecify로 통일 | 요청 DTO의 `@NotNull`, `@NotBlank` (밖에서 온 값) |
+| 안쪽 메서드의 `requireNonNull`, `if (x == null) throw` | `@Size`, `@Email`, `@Pattern` 같은 값 규칙 |
+| Javadoc의 "없으면 null을 돌려준다" → 반환 타입에 `@Nullable` | DB 컬럼의 `NOT NULL` (앱을 거치지 않는 쓰기까지 막는다) |
+
+## 6. Kafka 리스너에서 Bean Validation이 돌게 하려면
+
+HTTP는 Spring MVC가 `validate()`를 불러 준다.
+Kafka 메시지도 Jackson으로 객체를 만드니, 앞의 문제가 똑같이 생긴다.
+Spring Kafka도 `@KafkaListener` 파라미터에 `@Valid`를 붙이면 검사해 준다.
+다만 **조건이 두 개** 있다.
+
+### 조건 1. 검증기를 등록해야 한다
+
+Spring Boot의 Kafka 자동 설정은 리스너용 검증기를 넣어 주지 않는다(Spring Boot 4.1 소스 기준).
+`KafkaListenerConfigurer`로 직접 등록한다.
+
+```java
+@Configuration
+@RequiredArgsConstructor
+public class KafkaValidationConfig implements KafkaListenerConfigurer {
+
+    private final LocalValidatorFactoryBean validator;
+
+    @Override
+    public void configureKafkaListeners(KafkaListenerEndpointRegistrar registrar) {
+        registrar.setValidator(validator);
+    }
+}
+```
+
+### 조건 2. `@Valid`는 메시지 객체에 붙인다 — `ConsumerRecord`에 붙이면 아무 일도 없다
+
+여기서 실수하기 쉽다.
+키, 오프셋, 헤더가 필요해서 `ConsumerRecord`로 받는 리스너가 많다.
+여기에 `@Valid`를 붙이면 검사하는 것처럼 보이지만 **실제로는 검사하지 않는다.**
+
+```java
+// ❌ 검사되지 않는다. orderId 가 null 인 메시지가 그대로 들어온다
+@KafkaListener(topics = "orders")
+public void onMessage(@Valid ConsumerRecord<String, OrderMessage> record) { ... }
+
+// ✅ 검사된다 (@Payload 는 붙여도 되고 빼도 된다)
+@KafkaListener(topics = "orders")
+public void onMessage(@Valid @Payload OrderMessage message) { ... }
+```
+
+직접 돌려서 확인했다(spring-kafka 4.1.0, Hibernate Validator 9.2).
+`@NotNull String orderId`인 메시지에 `orderId`를 null로 넣어 세 리스너에 흘렸다.
+
+```
+[onRecord]  @Valid ConsumerRecord<String, OrderMessage>  → 예외 없이 호출됨, orderId=null
+[onPayload] @Valid @Payload OrderMessage                 → MethodArgumentNotValidException ... on field 'orderId': rejected value [null]
+[onPlain]   @Valid OrderMessage                          → MethodArgumentNotValidException
+```
+
+검증기는 같고, `@Valid`를 어디에 붙였는지만 다르다.
+
+**왜 그런가.**
+검사는 Spring Messaging이 **메시지 본문(payload)을 파라미터로 바꿀 때** 일어난다.
+그런데 `ConsumerRecord`는 바꿀 필요가 없다.
+spring-kafka는 받은 `ConsumerRecord`를 그대로 넘기고(`MessagingMessageListenerAdapter.invokeHandler`),
+Spring Messaging은 이렇게 미리 넘겨받은 인자를 만나면 변환 단계를 건너뛴다(`InvocableHandlerMethod.getMethodArgumentValues`).
+검사가 그 변환 단계 안에 있으니 함께 건너뛰어진다.
+설령 검증기에 들어간다 해도 검사 대상은 Kafka의 `ConsumerRecord` 객체이고, 그 안의 `value()`까지 내려가지 않는다.
+
+**`ConsumerRecord`의 정보가 필요하면** 둘 중 하나로 바꾼다.
+
+```java
+// 1) 본문은 @Payload 로, 필요한 정보만 @Header 로 받는다
+@KafkaListener(topics = "orders")
+public void onMessage(@Valid @Payload OrderMessage message,
+                      @Header(KafkaHeaders.RECEIVED_KEY) String key,
+                      @Header(KafkaHeaders.OFFSET) long offset) { ... }
+
+// 2) ConsumerRecord 로 받고 직접 검사한다
+@KafkaListener(topics = "orders")
+public void onMessage(ConsumerRecord<String, OrderMessage> record) {
+    Set<ConstraintViolation<OrderMessage>> violations = validator.validate(record.value());
+    if (!violations.isEmpty()) { ... }
+}
+```
+
+### 검사에 걸리면 어떻게 되나
+
+메시지 객체 쪽에서 위반이 나면 `ListenerExecutionFailedException`(원인 `MethodArgumentNotValidException`)이 난다.
+Spring Kafka의 기본 에러 핸들러(`DefaultErrorHandler`)는 이 예외를 **재시도하지 않는** 예외로 분류한다.
+다시 받아도 같은 메시지라 결과가 같기 때문이다.
+그래서 바로 복구 단계로 넘어간다. DLT를 설정했다면 DLT로 가고, 아니면 로그를 남기고 건너뛴다.
+입구에서 막혔기 때문에, null이 서비스 안쪽까지 흘러가 엉뚱한 곳에서 NPE가 나는 일이 없다.
+
+## 7. NullAway로 검사하기
+
+JSpecify는 어노테이션만 준다.
+붙이기만 해서는 아무 일도 일어나지 않고, 검사 도구가 읽어야 효과가 난다.
+**NullAway**는 그 검사 도구 중 하나다.
+
+- Uber가 만든, Error Prone 위에서 도는 검사기다. javac가 컴파일하는 도중에 같이 돈다.
+- 코드가 JSpecify 표기와 맞는지 보고, 어긋나면 컴파일 에러를 낸다.
+- 검사하지 않는 코드(`@NullMarked` 밖, 표기 없는 라이브러리)가 돌려주는 값은 null이 아니라고 믿는다. 그만큼 구멍이 생긴다(아래 세 번째 예).
+
+아래는 직접 만든 데모에서 대표적인 코드만 뽑은 것이다.
+
+### 설정
+
+```groovy title="build.gradle"
+plugins {
+    id 'java'
+    id 'net.ltgt.errorprone' version '5.2.0'   // javac 에 Error Prone 을 붙인다. NullAway 는 그 위에서 도는 검사 중 하나
+}
+
+dependencies {
+    implementation 'org.jspecify:jspecify:1.0.1'                  // 어노테이션만 담은 라이브러리
+    errorprone 'com.google.errorprone:error_prone_core:2.53.0'
+    errorprone 'com.uber.nullaway:nullaway:0.14.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        disableAllChecks = true                         // 다른 검사는 끄고 NullAway만
+        check('NullAway', CheckSeverity.ERROR)          // 위반하면 빌드 실패
+        option('NullAway:OnlyNullMarked', 'true')       // @NullMarked 가 붙은 코드만 검사
+        option('NullAway:JSpecifyMode', 'true')         // 제네릭·배열 안의 @Nullable 까지 검사
+        option('NullAway:JSpecifyJDKModels', 'true')    // List.get, Map.get 같은 JDK API 의 null 정보를 쓴다
+    }
+}
+```
+
+옵션을 하나씩 빼 보면 차이가 보인다.
+일부러 틀리게 쓴 코드 16곳을 두고 돌렸다.
+
+| 뺀 옵션 | 결과 |
+|---|---|
+| `OnlyNullMarked` | NullAway가 아예 시작하지 않는다. 검사 범위(`OnlyNullMarked` 또는 `AnnotatedPackages`)는 꼭 줘야 한다 |
+| `JSpecifyMode` + `JSpecifyJDKModels` | 16곳 중 7곳을 놓친다. 제네릭 원소, 배열 원소, 아래 세 번째 예 |
+| `JSpecifyJDKModels`만 | 16곳 중 2곳을 놓친다. `List<@Nullable String>`의 `get(0)`, `List<String>.add(null)` |
+
+JDK 21에서 `JSpecifyMode`를 쓰려면 javac에 `-XDaddTypeAnnotationsToSymbol=true`가 필요하다.
+errorprone Gradle 플러그인 5.2.0은 이 값을 알아서 넣어 준다.
+
+### 기본은 null 불가, 예외만 `@Nullable`
+
+```java title="package-info.java"
+@NullMarked
+package demo.jspecify.lesson2;
+```
+
+```java
+public record Member(String name, @Nullable String nickname) {}   // 별명만 null 가능
+
+public @Nullable Member findByName(String name) {                  // 없으면 null 이라는 걸 시그니처에 적는다
+    return members.get(name);
+}
+```
+
+null 확인을 빼먹으면 컴파일되지 않는다.
+
+```java
+return repository.findByName(name).displayName();
+// error: [NullAway] dereferenced expression 'repository.findByName(name)' is @Nullable
+
+return new Member(null, "별명");
+// error: [NullAway] passing @Nullable parameter 'null' where @NonNull is required
+```
+
+고치는 법은 null 확인 하나다.
+확인한 뒤에는 NullAway가 그 변수가 null이 아니라는 걸 안다.
+지역 변수에는 `@Nullable`을 붙이지 않는다. 대입된 값을 보고 추론한다.
+
+```java
+Member member = repository.findByName(name);
+if (member == null) {
+    return "처음 뵙겠습니다";
+}
+return "안녕하세요, " + member.displayName() + "님";   // 여기서 member 는 null 이 아니다
+```
+
+### 제네릭 — 어디에 붙이느냐에 따라 뜻이 다르다
+
+| 타입 | 리스트 자체 | 원소 |
+|---|---|---|
+| `List<String>` | null 불가 | null 불가 |
+| `List<@Nullable String>` | null 불가 | null 가능 |
+| `@Nullable List<String>` | null 가능 | null 불가 |
+
+```java
+List<@Nullable String> nicknames();           // 별명이 없는 회원은 null
+@Nullable List<String> tagsOf(String name);   // 태그를 등록한 적 없으면 목록 자체가 null
+
+nicknames().get(0).length();
+// error: [NullAway] dereferenced expression 'Lesson4.nicknames().get(0)' is @Nullable
+
+tagsOf(name).size();
+// error: [NullAway] dereferenced expression 'Lesson4.tagsOf(name)' is @Nullable
+
+grades.get(name).intValue();   // JDK Map.get 도 null 일 수 있다고 안다
+// error: [NullAway] dereferenced expression 'grades.get(name)' is @Nullable
+```
+
+### 경계의 구멍 — 아직 못 옮긴 옛 코드
+
+실제 프로젝트는 한 번에 다 옮길 수 없다.
+당장 고칠 수 없는 클래스는 `@NullUnmarked`로 검사에서 빼 둔다.
+
+```java
+@NullUnmarked
+public static class LegacyMemberDao {
+    public Member find(String name) { ... }                  // 없으면 null. 그런데 @Nullable 이 없다
+    public @Nullable Member findOrNull(String name) { ... }  // 같은 동작. @Nullable 만 붙였다
+}
+```
+
+```java
+dao.find(name).name();         // 컴파일 통과. 없는 회원이면 실행 중 NPE
+dao.findOrNull(name).name();
+// error: [NullAway] dereferenced expression 'dao.findOrNull(name)' is @Nullable
+```
+
+NullAway는 검사하지 않는 코드가 돌려주는 값에 `@Nullable`이 없으면 null이 아니라고 믿는다.
+그래서 옮기는 순서는 이렇게 잡는다.
+
+1. 패키지에 `@NullMarked`를 붙인다.
+2. 바로 못 고치는 클래스는 `@NullUnmarked`로 뺀다.
+3. 그 클래스에서 null을 돌려주는 메서드에 `@Nullable`부터 붙인다. 부르는 쪽이 바로 검사를 받는다.
+4. `@NullUnmarked`를 하나씩 걷어 낸다.
+
+## 정리
+
+- **Bean Validation**은 실행 중에, `validate()`를 부른 곳에서, 밖에서 들어온 값을 검사한다.
+- **nullness 어노테이션**은 코드를 보는 도구에게 주는 정보다. JSR 305가 멈춘 뒤 도구마다 따로 만들어 이름도 뜻도 제각각이 됐다.
+- **JSpecify**는 이 혼란을 정리하려고 JDK, IDE, Kotlin, Spring, 정적 분석 도구를 만드는 곳들이 같이 정한 표준이다. Spring은 자기 API에 이미 붙였고, Kotlin은 이미 읽는다.
+- 둘은 대체 관계가 아니다. **경계에서는 Bean Validation, 안쪽은 JSpecify.**
+- Kafka 리스너에서는 검증기를 등록하고, `@Valid`를 `ConsumerRecord`가 아니라 **메시지 객체에** 붙여야 실제로 검사된다.
+
+## 참고
+
+- [Start Here | JSpecify](https://jspecify.dev/docs/start-here/)
+- [About Us | JSpecify](https://jspecify.dev/about)
+- [Nullness User Guide | JSpecify](https://jspecify.dev/docs/user-guide/)
+- [Release 1.0.0 · jspecify/jspecify](https://github.com/jspecify/jspecify/releases/tag/v1.0.0)
+- [Null Safety in Spring applications with JSpecify and NullAway | Spring Blog](https://spring.io/blog/2025/03/10/null-safety-in-spring-apps-with-jspecify-and-null-away)
+- [Null-safe applications with Spring Boot 4 | Spring Blog](https://spring.io/blog/2025/11/12/null-safe-applications-with-spring-boot-4)
+- [Null-safety | Spring Framework](https://docs.spring.io/spring-framework/reference/core/null-safety.html)
+- [Calling Java from Kotlin — JSpecify support | Kotlin Documentation](https://kotlinlang.org/docs/java-interop.html#jspecify-support)
+- [NullAway README](https://github.com/uber/NullAway)
+- [JSpecify Support · NullAway Wiki](https://github.com/uber/NullAway/wiki/JSpecify-Support)
+- [Annotations | IntelliJ IDEA Documentation](https://www.jetbrains.com/help/idea/annotating-source-code.html)
+- [Jakarta Bean Validation](https://beanvalidation.org/)
