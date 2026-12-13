@@ -7,23 +7,10 @@ category: "java-spring"
 tags: ["java", "spring", "kafka"]
 ---
 
-> 2025-02에 쓴 글을 2026-12에 보강했다.
-> 처음 글은 "JSpecify는 좀 더 주목할 만하다"로 끝났다. 이번에는 그 뒷이야기를 붙였다.
-
 ## 들어가며
 
 `@NotNull`이라는 이름의 어노테이션은 여러 개다.
 import 한 줄에 따라 실행 중 값 검사가 되기도 하고, IDE 경고가 되기도 하고, 아무 일도 안 일어나기도 한다.
-
-다음 순서로 살펴본다.
-
-1. Bean Validation
-2. nullness 어노테이션(Bean Validation이 아닌 것들)과, 그것들이 난립한 사정
-3. JSpecify가 나온 이유
-4. JSpecify를 누가 만드는지 (써도 되는지 판단할 근거)
-5. JSpecify와 Bean Validation의 역할 차이, 그리고 둘 다 써야 하는 이유
-6. Kafka 리스너에서 Bean Validation이 실제로 돌게 하려면
-7. NullAway로 검사하기
 
 ## 1. Bean Validation (JSR 303 / 380)
 
