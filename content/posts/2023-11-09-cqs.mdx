@@ -89,6 +89,8 @@ DB 케파는 물론 API 레이턴시도 고려해야 한다.
 DB의 atomic 얘기가 아니라, 논리적으로 atomic하지 않단걸 말하고 싶다.
 find는 질의 일 뿐, 명령의 결과나 이벤트가 될수 없다.
 
+![(2) 취소와 (3) 다시 조회 사이에 다른 트랜잭션이 주문을 수정하면 응답은 취소 직후의 주문이 아니다](../../public/images/posts/2023-11-09-cqs/01-not-atomic.svg)
+
 
 #### 문제점 3. 컨트롤러가 서비스에 지나치게 의존하게 된다.
 `Tell don't asks` 위배 한 모습으로, 서비스에 위임하지 못하고 컨트롤러에서 서비스를 구체적으로 제어하고 있다. (높은 커플링)
@@ -128,6 +130,8 @@ OrderDto cancel(Req req) {
     OrderDto.from(order);  // (3) is not query
 }
 ```
+
+![컨트롤러가 서비스를 세 번 부르면 SELECT가 3번, cancel 프로시저 하나로 합치면 1번이다](../../public/images/posts/2023-11-09-cqs/02-one-procedure.svg)
 
 너무 간단하고 좋다.
 그럼에도 문제의 코드처럼 되는 이유는 내가 제안한 코드는 CQS 스럽지 않기 때문 일 것이다. 

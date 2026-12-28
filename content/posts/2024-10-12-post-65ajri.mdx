@@ -130,6 +130,8 @@ SourceFile: "MyClass.java"
 그 흔적이 스펙에 남은 걸로 보인다.
 리플렉션 API도 `getType`과 1.5에 추가된 `getGenericType`이 따로 있다.
 
+![class 파일의 descriptor에는 제네릭이 없고 Signature에는 남아 있어서 getReturnType은 List만, getGenericReturnType은 String까지 알려 주는 그림](../../public/images/posts/2024-10-12-post-65ajri/01-descriptor-signature.svg)
+
 Oracle JVM 스펙 문서에도 1.5에 추가됐다고 쓰여 있다.
 
 - https://docs.oracle.com/javase/specs/jvms/se8/html/jvms-4.html#jvms-4.7.9

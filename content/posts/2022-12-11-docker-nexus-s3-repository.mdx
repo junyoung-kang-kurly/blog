@@ -130,6 +130,9 @@ remote storage : https://repo1.maven.org/maven2/
 > 직접 업로드를 할수있는 레포는 아니고 다른 repository 와 중계역할을 한다. 
 > 또한 central 에서 한번 가져오면 blob 스토어에 캐싱 한다.
 
+![빌드가 nexus에 요청하면 처음에만 maven central에서 가져와 S3 blob 스토어에 저장하고, 다음부터는 저장된 것을 꺼내는 그림](../../public/images/posts/2022-12-11-docker-nexus-s3-repository/01-proxy-repository.svg)
+
+
 
 
 

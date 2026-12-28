@@ -44,7 +44,7 @@ https://aws.amazon.com/ko/about-aws/whats-new/2020/01/amazon-aurora-supports-the
 
 ### REPEATABLE READ 와 READ COMMITTED 격리 수준의 성능 차이는 미비하다.
 
-![](/images/posts/992258c0-f00a-459b-a97e-21637227cc74-image.png)
+![REPEATABLE READ 는 READ COMMITTED 보다 30GB 테이블에서 2% 빠르고 100GB 테이블에서 7% 느리다](../../public/images/posts/2022-10-21-mysql-aurora-mysql/01-isolation-throughput.svg)
 
 책에서는 100G 테이블 기준으로 7%의 미비한 성능하락이 있다고 말하고 있다.
 30G 테이블 기준으로는 오히려 `REPEATABLE READ` 가 2% 더 빠르다.

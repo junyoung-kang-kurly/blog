@@ -86,6 +86,8 @@ withInitialCacheConfigurations 에서 관리되지 않는 cacheName 이라면 �
 
 이렇게 설정이 된경우 @Cacheable 에서 사용되는 cacheName 에 따라 30분, 600분, 1분이 적용된다.
 
+![withInitialCacheConfigurations에 있는 cacheName1은 30분, cacheName2는 600분이고 없는 이름은 cacheDefaults의 1분을 쓰는 흐름](../../public/images/posts/2020-09-13-rediscachemanager-ttl-serializer-2/01-ttl-lookup.svg)
+
 
 ## 4. Conclusion
 

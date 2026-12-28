@@ -18,7 +18,9 @@ wired tiger engine (3.2 부터)
 2. BSON 파일은 JSON 처럼 보이지만 디스크 사용량을 줄이기 위해 직렬화되어 바이너리 파일로 저장
 
 커넥션 수도 MongoDB 압승. (65000개라니..)
-![](/images/posts/680b9051-1a94-4e71-a4f2-73335ee032d0-image.png)
+
+- 기본 연결 수 : MongoDB 65,000개 이상, MySQL 151개
+- 쓰기 테스트는 동시 스레드 500개로 했는데, 100개만 DB와 통신하려고 해도 MySQL이 제대로 수행되지 않아서 커넥션 풀(HikariCP)을 썼다고 한다.
 
 요약 : 
 json 도큐먼트를 저장하고 있지만 압축과 직렬화로 훨씬 적은공간과 빠른 성능을 처리한다
@@ -29,7 +31,7 @@ MongoDB가 더 많은 커넥션수를 이용한다. (영상 맨 뒤에서 나오
 
 2021년에 공개된 따끈한 논문의 내용을 큰돌님이 정리 해 주신것.
 
-![](/images/posts/b1d63e2c-0989-4140-b58c-13fa5a9bf80d-image.png)
+> Samira Keshavarz, "Analyzing Performance Differences Between MySQL and MongoDB", Cologne University of Applied Science, 2021
 
 
 
@@ -78,3 +80,7 @@ update 성능은 PostgreSQL과 비교할때도 한참 빠르더니..
 노인덱스 필드 storeId 로 쿼리.
 1~10,000 까진 비슷하다가 100만 부터는 또 벌어지기 시작한다.
 MongoDB가 2배 빠르다.
+
+읽기, 업데이트를 100만건일때만 모아보면 이렇다.
+
+![테이블에 100만 건 있을 때 id 업데이트만 MySQL이 빠르고, 읽기와 인덱스 없는 업데이트는 MongoDB가 빠르다](../../public/images/posts/2023-02-14-mysql-vs-mongodb/01-time-at-1m.svg)

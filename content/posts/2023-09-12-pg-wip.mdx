@@ -36,6 +36,8 @@ row 10000개가 345개 페이지에 들어있는 `tenk1` 테이블을 풀스캔�
 인덱스 스캔은 테이블을 띄엄띄엄 읽으니, 가져올 row가 많아지면 차라리 풀스캔이 싸다고 판단한다.
 인덱스를 걸었는데도 안타는 이유 중 하나다.
 
+![가져올 row 비율이 늘면 인덱스 스캔 비용이 풀스캔 비용을 넘어선다](../../public/images/posts/2023-09-12-pg-wip/01-index-vs-seq-cost.svg)
+
 ## 참고 링크
 
 - 쿼리플래닝 : https://www.postgresql.org/docs/current/runtime-config-query.html#RUNTIME-CONFIG-QUERY-CONSTANTS

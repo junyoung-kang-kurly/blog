@@ -92,6 +92,8 @@ Order 같은 핵심 도메인은 모든 도메인과 연관이 있기 때문이�
 ## 문제 해결 방법
 CQS (`CQRS` 또는 `sql join`) 를 적용하거나, `뷰모델 조합패턴` 을 적용하여 해결할수 있다.
 
+![Order와 Customer를 합치는 위치가 뷰모델 조합은 매퍼, sql join은 쿼리, CQRS는 미리 만들어 둔 뷰모델 데이터다](../../public/images/posts/2022-09-18-post-3mqm1b/01-where-to-join.svg)
+
 
 
 ### 1. CQS 적용하기
@@ -248,6 +250,8 @@ public class OrderMappingProxyFactory() {
 	}
 }
 ```
+
+![프록시가 Customer와 Partner를 쿼리 한 번씩으로 미리 로드해 두고, 오더마다 Map에서 꺼내 준다](../../public/images/posts/2022-09-18-post-3mqm1b/02-mapping-proxy.svg)
 
 ## 결론
 뷰모델을 만드는 방법들을 알아봤다.

@@ -223,14 +223,7 @@ Claude Code 내장 스킬이거나 커뮤니티에서 설치한다. `/feature-de
 
 4가지 도구는 "더 나은 코드"라는 같은 목적을 향하지만, 각자 다른 레이어에서 동작한다.
 
-```
-                    코드 작성 전          코드 작성 중          코드 작성 후
-                   ─────────────       ──────────────       ──────────────
-Karpathy           가정 명시            최소 코드 원칙        성공 기준 검증
-Superpowers        브레인스토밍+플랜     TDD 강제              2단계 리뷰
-feature-dev        코드 탐색+설계       구현                  코드 리뷰
-code-simplifier    -                   -                    자동 정리
-```
+![Karpathy는 작성 전부터 후까지 깔려 있는 원칙, Superpowers와 feature-dev는 전·중·후 단계를 밟는 절차, code-simplifier는 작성 후에만 동작하는 비교](../../public/images/posts/2026-03-06-claude-code-4-tools-comparison/01-phase-coverage.svg)
 
 - Karpathy: 마인드셋. 항상 켜놓는 기본값
 - Superpowers: 방법론. 프로세스를 구조화함

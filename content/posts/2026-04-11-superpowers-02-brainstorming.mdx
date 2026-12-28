@@ -193,6 +193,8 @@ digraph brainstorming {
 
 두 게이트의 설계 의도는 동일하다: 사용자의 명시적 승인 없이 다음 단계로 진행하지 않는다. 첫 번째 게이트는 설계의 방향을 검증하고, 두 번째 게이트는 문서화된 설계의 정확성을 검증한다. 같은 설계를 두 번 검증하는 것처럼 보이지만, 실제로는 다른 부분을 검증한다. 구두 설명과 문서는 다르다. 대화에서 합의된 내용이 문서로 옮겨지면서 누락되거나 왜곡될 수 있기 때문이다.
 
+![설계를 제시한 뒤와 문서를 쓴 뒤 사용자 승인이 한 번씩 있고, 통과하지 못하면 각각 설계 제시와 설계 문서 작성으로 돌아가는 흐름](../../public/images/posts/2026-04-11-superpowers-02-brainstorming/01-double-gate.svg)
+
 ### 터미널 노드
 
 digraph의 터미널 노드는 `"Invoke writing-plans skill"` 하나뿐이다. `shape=doublecircle`로 표시되어 있다. brainstorming 프로세스의 유일한 종료 지점이며, 유일한 출구다.
@@ -242,6 +244,8 @@ brainstorming의 출구는 writing-plans 하나뿐이다. frontend-design, mcp-b
 스킬 간 전이 규칙이 없으면, brainstorming에서 곧바로 구현 스킬로 뛰어드는 경로가 생긴다. 설계가 승인되었으니 바로 프론트엔드를 만들면 될 것 같지만, 그 사이에 구현 계획(writing-plans)이 빠진다. 구현 계획 없이 구현을 시작하면, 설계에서 합의된 순서와 의존성이 무시되고, 에이전트가 자의적으로 구현 순서를 결정하게 된다.
 
 brainstorming → writing-plans → 구현 스킬, 이 순서가 강제되는 것이다. 각 스킬이 자신의 출구를 명시함으로써, 전체 워크플로우의 순서가 보장된다.
+
+![brainstorming에서 구현 스킬로 바로 가는 길은 막혀 있고 writing-plans를 거쳐야만 구현으로 넘어가는 그림](../../public/images/posts/2026-04-11-superpowers-02-brainstorming/02-only-exit.svg)
 
 ---
 

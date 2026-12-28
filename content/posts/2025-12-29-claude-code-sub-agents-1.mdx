@@ -89,28 +89,7 @@ delivery-center-anomaly-detector 를 활용하세요.
 메인에이전트와 서브에이전트 간에는 프롬프트를 주고받는다.
 대략적인 흐름은 다음과 같다 : 
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant U as 사용자
-  participant M as 메인 에이전트
-  participant T as Task tool
-  participant S as delivery-center-anomaly-detector
-  participant Tools as (서브)도구들
-
-  U->>M: 사용자 프롬프트 전달
-
-  Note over M,T: 핵심: 메인은 Task tool로 서브에이전트를 실행
-  M->>T: Task tool 호출 (서브 실행 요청)
-  T->>S: 프롬프트/요구사항 전달
-
-  S->>Tools: 데이터 조회/분석 등 작업 수행
-  Tools-->>S: 결과/데이터 반환
-
-  S-->>M: 분석 결과 반환
-  M-->>U: 사용자용으로 정리해 최종 출력
-
-```
+![사용자 프롬프트를 받은 메인 에이전트가 Task tool로 서브에이전트를 실행하고, 서브에이전트가 도구로 조회·분석한 결과를 돌려받아 정리해서 출력하는 시퀀스](../../public/images/posts/2025-12-29-claude-code-sub-agents-1/01-task-tool-sequence.svg)
 
 ### 대화내용 살펴보기
 

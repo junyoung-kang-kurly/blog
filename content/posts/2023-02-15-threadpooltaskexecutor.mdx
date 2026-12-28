@@ -65,6 +65,8 @@ ThreadPoolTaskExecutor 를 디버깅 해보면 다음과 같은 값들을 볼수
 setRejectedExecutionHandler(new CallerRunsPolicy()); 
 ```
 
+![태스크 1, 2번은 core 쓰레드, 3번부터 7번은 큐, 8, 9번은 추가 쓰레드가 받고 10번째부터 reject 되는 그림](../../public/images/posts/2023-02-15-threadpooltaskexecutor/01-core-queue-max-reject.svg)
+
 CallerRunsPolicy 이외에 다른 옵션들도 있지만 설명 생략한다.
 CallerRunsPolicy는, reject 됐을때 Caller 가 처리하고 태스크는 지운다.
 

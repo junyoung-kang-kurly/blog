@@ -52,7 +52,17 @@ PUT korean-index
 ES Dev Tools에서 플러그인을 확인할 수 있다.
 `analysis-seunjeon`이 보인다.
 
-![](/images/posts/4a7ba04a-5f33-4740-941c-4fcd4d2b7d62-image.png)
+```
+GET _cat/plugins?v
+
+name  component          version
+...   analysis-icu       2.11.0
+...   analysis-ik        2.11.0
+...   analysis-kuromoji  2.11.0
+...   analysis-phonetic  2.11.0
+...   analysis-seunjeon  2.11.0   # 은전한닢
+...   analysis-smartcn   2.11.0
+```
 
 플러그인 버전별 호환성은 아래 문서를 참고하면 된다.
 

@@ -82,6 +82,8 @@ JFR + JMC를 대체할 수 있을 만큼 편하다.
 3. JMC 같은 GUI 도구를 따로 설치할 필요가 없다.
 4. **IDEA 안에서 소스와 함께 볼 수 있다.**
 
+![JFR과 JMC는 jcmd로 녹화한 jfr 파일을 JMC로 직접 열어야 하고, IntelliJ Profiler는 녹화부터 분석까지 IDEA 안에서 끝나는 비교](../../public/images/posts/2025-02-01-intellij-profiler-with-jfr/01-jmc-vs-intellij.svg)
+
 자세한 설명은 아래를 참고.
 - [IntelliJ Profiler 피처 소개](https://www.jetbrains.com/pages/intellij-idea-profiler/)
 
@@ -112,17 +114,19 @@ JMC와 차별화되는 장점은 **소스 코드의 병목 구간을 시각화**
 당연히 메모리는 계속 늘어난다.
 이때 메모리 할당 기준으로 스위치해서 보면 추적이 쉬워진다.
 
-![](/images/posts/f08d52d0-e77a-4331-b067-93e40101ed34-image.png)
+![byte 배열을 만드는 줄 왼쪽에 171.67MB 할당이 표시된 소스 화면](../../public/images/posts/2025-02-01-intellij-profiler-with-jfr/02-allocation-by-line.png)
+
+![main 메소드가 메모리 할당의 95.74%를 차지하는 플레임 그래프](../../public/images/posts/2025-02-01-intellij-profiler-with-jfr/03-flame-graph.png)
 
 라이브로 메모리와 CPU를 추적할 수도 있다.
 Heap Memory가 계속 늘어나는 모습을 볼 수 있다.
 
-![](/images/posts/f6a9b0cc-4a56-4cac-9236-04034e747566-image.png)
+![CPU는 그대로인데 Heap Memory만 계속 늘어나는 라이브 차트](../../public/images/posts/2025-02-01-intellij-profiler-with-jfr/04-live-cpu-heap.png)
 
 JVM events도 확인 가능하다.
 GC가 몇 번 일어났는지도 보여줘서 메모리 릭 추적에 도움이 된다.
 
-![](/images/posts/181a72a9-db0d-404b-b63c-c2b18f2e1be9-image.png)
+![GC 이벤트마다 GC 전후 시각이 나열된 Events 탭](../../public/images/posts/2025-02-01-intellij-profiler-with-jfr/05-gc-events.png)
 
 > 아쉽게도 메이저 GC 여부는 안 보이는 듯하다.
 > old 영역의 사이즈도 확인되지 않는다.
@@ -159,7 +163,7 @@ public class MemoryLeakExample {
 
 덤프를 분석하면, `byte[]` 용량이 압도적으로 큰 것도 바로 확인된다.
 
-![](/images/posts/6d2962fe-5e54-4a25-8e1c-a2dbc83e29c6-image.png)
+![클래스별 메모리에서 byte 배열이 151.61MB로 가장 큰 덤프 분석 화면](../../public/images/posts/2025-02-01-intellij-profiler-with-jfr/06-heap-by-class.png)
 
 ## JFR과 JMC는 과거의 유산 아니었나?
 

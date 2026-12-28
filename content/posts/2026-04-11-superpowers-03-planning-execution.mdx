@@ -165,6 +165,8 @@ executing-plans와의 차이를 정리하면:
 
 subagent-driven이 recommended인 이유는 컨텍스트 오염 방지에 있다. executing-plans에서 10개의 Task를 순차 실행하면, Task 10을 실행할 때 Task 1-9의 컨텍스트가 누적되어 있다. 이 누적된 컨텍스트가 Task 10의 실행에 간섭할 수 있다. subagent-driven에서는 각 서브에이전트가 자기 Task에 필요한 정보만 받으므로 이 문제가 없다.
 
+![executing-plans는 Task 10을 실행할 때 앞선 아홉 Task의 맥락이 쌓여 있고, subagent-driven은 Task마다 자기 맥락만 보는 비교](../../public/images/posts/2026-04-11-superpowers-03-planning-execution/01-context-accumulation.svg)
+
 원문의 "Why subagents" 섹션:
 
 ```
@@ -189,6 +191,8 @@ subagent-driven-development의 per-task 프로세스를 요약하면:
 3. implementer가 완료되면 spec reviewer 서브에이전트를 디스패치한다
 4. spec reviewer가 통과하면 code quality reviewer 서브에이전트를 디스패치한다
 5. 두 리뷰 모두 통과하면 Task 완료
+
+![구현이 끝나면 스펙 리뷰를 먼저 통과해야 품질 리뷰로 넘어가고, 둘 다 통과해야 Task가 완료되는 흐름](../../public/images/posts/2026-04-11-superpowers-03-planning-execution/02-two-stage-review.svg)
 
 ### Spec Reviewer: 신뢰하지 않는 리뷰어
 
@@ -371,6 +375,8 @@ Don't use when:
 ```
 
 핵심 판단은 "독립적인가?"다. 세 개의 테스트 파일이 실패해도 원인이 하나면 병렬화할 수 없다. 하나를 고치면 나머지도 고쳐지기 때문이다. 반대로 세 파일의 실패 원인이 각각 다르면 세 에이전트가 동시에 작업할 수 있다.
+
+![실패 셋의 원인이 하나면 에이전트 하나로 고치고, 원인이 각각 다르면 에이전트 셋이 동시에 고친 뒤 전체 테스트로 합치는 비교](../../public/images/posts/2026-04-11-superpowers-03-planning-execution/03-parallel-or-not.svg)
 
 패턴은 네 단계로 진행된다:
 

@@ -66,6 +66,8 @@ real regression과 noise를 구분할 수 없다는 것은, 사용자가 "에이
 
 이 세 가지가 동시에 불가능한 상태가 바로 "flying blind"다. eval은 이 세 문제를 모두 해결하기 위해 존재한다.
 
+![eval이 없으면 사용자 불만을 거쳐야 문제를 알게 되고, eval이 있으면 배포 전에 회귀를 잡는다](../../public/images/posts/2026-04-14-demystifying-evals-02-why/01-reactive-loop.svg)
+
 ---
 
 ## 사례 연구 — Claude Code
@@ -250,6 +252,8 @@ benefits accumulate later.
 ```
 
 eval의 비용은 선불(upfront)이다. task를 만들고, grader를 작성하고, 인프라를 구축하는 데 시간이 들어간다. 이 비용은 즉시 보인다. 반면 가치는 후불이다. 회귀를 감지하고, 모델 업그레이드를 가속하고, 팀 간 소통을 개선하는 효과는 시간이 지나면서 축적된다.
+
+![eval의 비용은 초기에 몰려 바로 보이고, 가치는 초기, 중기, 후기로 갈수록 쌓인다는 개념도](../../public/images/posts/2026-04-14-demystifying-evals-02-why/02-cost-first-value-later.svg)
 
 이 비대칭이 많은 팀이 eval 도입을 미루는 이유다. 당장 다음 달의 비용은 보이지만, 6개월 뒤의 회귀 감지 가치는 보이지 않는다. 원문은 이것을 **복리(compounding)** 에 비유한다. 저축의 복리처럼, eval의 가치도 초기에는 미미하지만 시간이 지나면서 기하급수적으로 커진다.
 

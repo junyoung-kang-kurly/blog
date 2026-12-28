@@ -44,7 +44,15 @@ streamable-http는 포트로 띄워두고, 재시작이나 테스트가 훨씬 �
 `main` 함수는 `transport` 시스템 변수를 받는다.
 streamable-http로 실행하려면 transport를 수정한다.
 
-![](/images/posts/67ed86dd-02ba-4cb5-bda7-d37402ae38bf-image.png)
+```python
+# 수정 전
+if __name__ == "__main__":
+    main()
+
+# 수정 후
+if __name__ == "__main__":
+    main(["--transport", "streamable-http"])
+```
 
 ### 4. 디버거 모드로 실행
 

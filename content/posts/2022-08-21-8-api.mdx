@@ -270,8 +270,11 @@ Tuple4 해서 애그리게잇하는 곳 정도가 중요해보임
 2. Under Fetching
 3. API 마다 다른 이름의 URL 필요
 
+GraphQL 은 필요한 필드만 골라서 쿼리 한번으로 가져온다.
+필드마다 리졸버가 있어서, 게이트웨이가 각 서비스에 나눠 물어보고 결과를 합쳐준다.
 
-![](/images/posts/accc8df7-833e-4ef7-b896-5254c838e76e-image.png)
+
+![GraphQL 쿼리 한 번을 받은 API 게이트웨이가 필드별 리졸버로 주문·소비자·음식점·배달 서비스를 나눠 호출한다](../../public/images/posts/2022-08-21-8-api/01-graphql-resolvers.svg)
 
 
 아래 영상들

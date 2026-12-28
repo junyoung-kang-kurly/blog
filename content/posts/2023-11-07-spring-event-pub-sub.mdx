@@ -63,6 +63,8 @@ public void child(MyEvent event) {
 4. 이벤트2
 ```
 
+![두 쓰레드의 event가 힙의 같은 MyEvent 객체를 가리켜서 @Async 쓰레드가 바꾼 이름이 호출한 쓰레드에서도 보이는 그림](../../public/images/posts/2023-11-07-spring-event-pub-sub/01-same-heap-object.svg)
+
 
 ### 결론
 너무 당연한 얘기지만 마법은 없다.

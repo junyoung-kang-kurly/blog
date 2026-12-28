@@ -63,6 +63,8 @@ JOIN 쿼리가 상대적으로 차이가 크지만, 절대값으로 보면 13ms 
 Ryuk은 테스트 종료 후 컨테이너를 자동 정리해주는 가비지 컬렉터 역할을 한다.
 이미지가 캐시된 상태 기준이고, 첫 실행 시에는 이미지 다운로드로 수십 초가 추가된다.
 
+![H2 4.92초와 Testcontainers 6.66초를 구간별로 쌓은 막대. Gradle과 테스트 실행은 비슷하고 컨테이너 시작과 Spring 초기화 구간에서 차이가 난다](../../public/images/posts/2026-01-04-h2-vs-testcontainers-postgresql/01-time-breakdown.svg)
+
 ## H2의 문제점
 
 속도가 빠르다는 장점이 있지만, 치명적인 단점들이 있다.
@@ -81,6 +83,8 @@ src/test/resources/db/h2/schema.sql
 
 컬럼 추가/수정 시 두 파일을 모두 수정해야 하며, 누락 시 **"테스트는 통과하지만 프로덕션에서 실패"**하는 버그가 발생한다.
 이건 정말 잡기 어려운 버그다.
+
+![schema.sql만 고치고 Flyway 마이그레이션을 빠뜨리면 H2 테스트는 통과하고 프로덕션에서 실패하는 흐름](../../public/images/posts/2026-01-04-h2-vs-testcontainers-postgresql/02-double-schema.svg)
 
 ### 2. PostgreSQL 전용 기능 테스트 불가
 

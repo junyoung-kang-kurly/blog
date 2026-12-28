@@ -93,24 +93,7 @@ MCP나 도구는 사용하지 말고 현재경로의 엑셀파일을 통해서�
 
 프로세스 흐름도는 다음과 같다.
 
-```
-PM (기획)
-  ↓ pm_requirements.json
-  ↓ "5가지 인사이트 + 대시보드 개발 요청"
-  ↓
-엔지니어 (개발)
-  ↓ analyze_delivery.py + 시각화 6종
-  ↑ engineer_feedback.json
-  ↑ "기대치 초과 달성 + 9가지 피드백"
-  ↑
-PM ← (피드백 루프 - 개선 제안)
-  ↓
-QA (검증)
-  ↓ qa_report.json
-  ↓ "Pass 판정 + 2건 Major 이슈"
-  ↓
-배포 승인 ✅
-```
+![PM과 엔지니어가 요구사항과 피드백을 JSON 파일로 주고받으며 반복하고, QA가 검증 리포트를 내면 배포를 승인하는 흐름](../../public/images/posts/2025-12-31-claude-code-sub-agents-3/01-file-handoff.svg)
 
 
 

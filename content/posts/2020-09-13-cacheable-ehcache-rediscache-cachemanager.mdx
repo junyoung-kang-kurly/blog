@@ -14,6 +14,8 @@ tags: ["spring", "cache", "redis"]
 2. @Cacheable 어노테이션의 cacheManager 옵션에 해당하는 이름을 입력 하면 
 3. 입력한 CacheManager가 바인딩 된다.
 
+![@Cacheable의 cacheManager에 적은 이름과 같은 CacheManager 빈이 선택되어 Redis 또는 EhCache에 캐싱되는 흐름](../../public/images/posts/2020-09-13-cacheable-ehcache-rediscache-cachemanager/01-cache-manager-by-name.svg)
+
 
 ## 2. 코드작성
 ### 2.1 redisCacheManager 빈과 ehCacheManager 빈을 등록

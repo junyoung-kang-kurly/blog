@@ -11,7 +11,7 @@ tags: ["kafka", "performance"]
 
 ## 결과부터
 결과부터 얘기 하자면
-1만개 처리시 속도차이는 `100배 넘게` 차이가 났다. (9987519583 / 074682958 = 113.73)
+1만개 처리시 속도차이는 `100배 넘게` 차이가 났다. (9987519583 / 074682958 = 133.73)
 
 ```
 ---------------------------------------------
@@ -21,6 +21,8 @@ ns         %     Task name
 9987519583  099%  asynchronous
 ```
 > StopWatch 이름을 서로 반대로 붙였다. 위 결과의 synchronous 가 비동기(`send`)이고, asynchronous 가 동기(`send().get()`)이다.
+
+![1만 번 호출하는 데 비동기 send는 0.07초, 동기 send().get()은 9.99초 걸린 막대 그래프](../../public/images/posts/2022-09-12-kafkaproducer/01-elapsed-time.svg)
 
 상대적인 속도로는 async가 매우 빨라지면 최대 300배도 차이가 났었기 때문에 큰 의미가 없을수 있다.
 절대적인 속도만  합격해도 좋을텐데, 보면 거의 10초에 육박한다.
@@ -100,4 +102,6 @@ public class MessagePublisher {
   // .. getStringProducerRecord 메소드 생략
 }
 ```
+
+![동기는 메시지마다 브로커의 ack를 받은 뒤 다음을 보내고, 비동기는 ack를 기다리지 않고 이어서 보내는 그림](../../public/images/posts/2022-09-12-kafkaproducer/02-ack-roundtrip.svg)
 

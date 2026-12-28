@@ -55,6 +55,8 @@ public class EmailListener {
 }
 ```
 
+![@EventListener는 이벤트를 발행하면 커밋 전에 바로 실행되고 @TransactionalEventListener는 커밋된 후에 실행되는 순서](../../public/images/posts/2026-02-01-spring-event-listener-pitfalls/01-before-after-commit.svg)
+
 `TransactionPhase` 옵션:
 - `AFTER_COMMIT` (기본값): 커밋 성공 후 실행
 - `AFTER_ROLLBACK`: 롤백 후 실행
@@ -91,6 +93,8 @@ public class NotificationListener {
 ```
 
 이메일 발송 실패 때문에 주문 생성이 롤백되는 건 대부분 원하는 동작이 아니다.
+
+![@EventListener는 리스너 예외가 발행자에게 전파되어 주문까지 롤백되지만 @Async나 AFTER_COMMIT이면 주문은 커밋되는 비교](../../public/images/posts/2026-02-01-spring-event-listener-pitfalls/02-exception-rollback.svg)
 
 ### 해결책 1: 비동기 처리 (권장)
 
@@ -233,11 +237,7 @@ public void onInventoryReserved(InventoryReserved event) {
 
 발행/구독 관계를 시각화해서 순환을 미리 발견한다.
 
-```
-OrderCreated → InventoryReserved → PaymentRequested → ...
-                    ↓
-              (절대 OrderCreated로 돌아가지 않음)
-```
+![OrderCreated에서 InventoryReserved, PaymentRequested로 흐르고 InventoryReserved에서 OrderCreated로 되돌아가면 무한 루프가 되는 그림](../../public/images/posts/2026-02-01-spring-event-listener-pitfalls/03-event-cycle.svg)
 
 
 ### 해결책 2: Saga 패턴

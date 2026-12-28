@@ -51,7 +51,17 @@ tags: ["java", "concurrency"]
 
 모니터와 크리티컬 섹션의 흐름은 아래와 같다.
 
-![](/images/posts/bc562ce7-877c-4983-bfd4-6b049c67c4c4-image.png)
+![entry queue에서 락을 얻어 크리티컬 섹션에 들어가고, wait 하면 waiting queue로, signal을 받으면 다시 entry queue로 가는 그림](../../public/images/posts/2024-12-29-wait-signal-broadcast/01-entry-waiting-queue.svg)
+
+```java
+acquire(m);           // 모니터의 락 취득
+while (!p) {          // 조건 확인
+    wait(m, cv);      // 조건이 충족되지 않으면 waiting queue로
+}
+// ... 이런 저런 코드들 ...
+signal(cv2);          // 또는 broadcast(cv2). cv2는 cv와 같을 수도 있다
+release(m);           // 모니터의 락 반환
+```
 > 출처 : https://www.youtube.com/watch?v=Dms1oBmRAlo
 
 사용되는 두 개의 큐:

@@ -81,6 +81,8 @@ model-based grader는 LLM에게 "이 출력이 이 루브릭 기준으로 몇 �
 
 실무에서는 하나만 쓰는 경우가 드물다. 코드 기반으로 "테스트가 통과하는가"를 먼저 거르고, model-based로 "코드 품질이 괜찮은가"를 평가하고, 주기적으로 사람이 spot-check하는 **계층형 구조**가 일반적이다.
 
+![코드 기반 grader가 먼저 거르고 model-based가 품질을 평가하고, 사람은 일부만 확인하면서 model-based를 보정한다](../../public/images/posts/2026-04-14-demystifying-evals-03-graders-and-types/01-layered-graders.svg)
+
 ---
 
 ## 2. Scoring 방식: weighted, binary, hybrid
@@ -118,6 +120,8 @@ grader를 어떻게 구성하느냐 못지않게 중요한 것이 eval을 **어�
 > Capability evals with high pass rates "graduate" to regression suite.
 
 pass rate가 충분히 높아진 capability eval은 regression suite로 이동한다. "이걸 할 수 있는가?(Can we do this at all?)"라는 질문이 "이걸 여전히 안정적으로 할 수 있는가?(Can we still do this reliably?)"로 바뀌는 순간이다.
+
+![capability eval의 pass rate가 충분히 높아지면 regression eval로 졸업해 거의 100%를 지키는지 감시한다](../../public/images/posts/2026-04-14-demystifying-evals-03-graders-and-types/02-graduation.svg)
 
 이 졸업 메커니즘이 왜 중요한가. capability eval만 계속 돌리면 "올라갈 언덕"에만 집중하게 되고, 이미 정복한 영역이 무너지는 것을 놓친다. regression eval만 돌리면 현재 수준을 유지할 뿐 새로운 능력을 개발하는 방향성이 없다. 두 eval을 같이 돌리되, capability에서 regression으로 졸업시키는 흐름이 eval 시스템의 생애주기를 만든다.
 
@@ -252,6 +256,8 @@ graders:
 | `state_check` | Code-based | 대화 종료 후 시스템 상태를 확인한다. 티켓이 resolved 상태이고, 환불이 processed 상태여야 한다. 에이전트가 "처리했습니다"라고 말하기만 하고 실제로 처리하지 않는 케이스를 잡아낸다. |
 | `tool_calls` | Code-based | 필수 도구 호출을 검증한다. 본인 확인(`verify_identity`) 없이 환불을 처리하면 실패. 환불 금액이 `<=100`인지 파라미터까지 검증한다. |
 | `transcript` | Code-based | 대화가 10턴 이내에 종료되었는지 확인한다. 20턴 동안 고객을 붙잡아두고 결국 해결했더라도, 이 grader는 실패를 선언한다. |
+
+![환불 eval의 네 grader가 보는 곳은 대화, 도구 호출, 시스템 상태로 나뉜다](../../public/images/posts/2026-04-14-demystifying-evals-03-graders-and-types/03-where-graders-look.svg)
 
 `assertions` 필드를 좀 더 뜯어보자. 세 개의 어서션이 각각 다른 차원을 잡고 있다.
 

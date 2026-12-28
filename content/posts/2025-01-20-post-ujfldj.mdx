@@ -40,6 +40,8 @@ tags: ["ddd", "msa"]
 다운스트림은 업스트림의 변경 가능성을 예상하고,
 필요하면 ACL(Anti-Corruption Layer)로 모델을 격리할 수 있다.
 
+![배송 상태가 바뀌면 정산 모델까지 고쳐야 하지만, ACL을 두면 ACL만 고치고 정산 모델은 그대로다](../../public/images/posts/2025-01-20-post-ujfldj/01-acl-boundary.svg)
+
 ### 예시
 
 A 도메인(업스트림)의 API 응답이 v1에서 v2로 바뀐다면,

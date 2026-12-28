@@ -70,6 +70,8 @@ digraph skill_flow {
 
 `"Respond (including clarifications)"`로 빠지는 경로는 `"definitely not"` — 스킬이 적용될 가능성이 정말 없을 때뿐이다.
 
+![사용자 메시지와 계획 모드 진입이 모두 적용될 스킬이 있는지 묻는 관문을 지나고, 1%라도 있으면 스킬을 호출하고 전혀 없을 때만 바로 응답하는 흐름](../../public/images/posts/2026-04-11-superpowers-01-using-superpowers/01-one-percent-gate.svg)
+
 ### 1% 규칙의 설계 근거
 
 원문의 핵심 규칙은 이렇다:
@@ -179,6 +181,8 @@ If CLAUDE.md, GEMINI.md, or AGENTS.md says "don't use TDD" and a skill says
 스킬이 아무리 강력해도 사용자의 명시적 지시를 덮어쓰지 않는다. 이는 superpowers가 에이전트를 "지배"하는 것이 아니라 "보조"하는 것임을 명확히 한다.
 
 **둘째, 스킬과 시스템 프롬프트의 충돌.** 스킬은 시스템 프롬프트의 기본 행동을 오버라이드한다. 예를 들어, 시스템 프롬프트가 "파일을 수정하기 전에 확인을 요청하라"고 하더라도, 스킬이 "즉시 수정하라"고 지시하면 스킬을 따른다. 스킬이 시스템 프롬프트보다 **구체적인 상황에 대한 지시**이기 때문이다.
+
+![충돌하면 사용자 지시가 스킬을 덮어쓰고, 스킬이 기본 시스템 프롬프트를 덮어쓰는 두 가지 예](../../public/images/posts/2026-04-11-superpowers-01-using-superpowers/02-priority.svg)
 
 ### Rigid vs Flexible 스킬
 

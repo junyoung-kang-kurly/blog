@@ -81,7 +81,7 @@ OrderController 를 테스트하기위해 service, repository 모두 띄우는�
 
 #### 테스트 사분면: 테스트 분류 기준
 
-![](/images/posts/b3d2660d-e3df-48dc-848c-bc03131fd74d-image.png)
+![테스트 사분면. 가로는 프로그래밍 지원과 애플리케이션 평가, 세로는 비즈니스와 기술로 테스트를 나눈다](../../public/images/posts/2022-08-27-9-1/01-test-quadrant.svg)
 
 - 비즈니스? 기술?
 	- 비즈니스 : 도메인용어를 쓰고
@@ -96,7 +96,7 @@ OrderController 를 테스트하기위해 service, repository 모두 띄우는�
 
 #### 테스트 피라미드: 테스트 역량을 집중
 
-![](/images/posts/db28ac30-f1aa-405c-a598-f383f86b0a03-image.png)
+![테스트 피라미드. 아래쪽 단위 테스트는 쉽고 빠르고, 위쪽 종단간 테스트로 갈수록 느리고 잘 깨진다](../../public/images/posts/2022-08-27-9-1/02-test-pyramid.svg)
 
 단위테스트 
 - 작성하기 쉬움, 빨리끝남
@@ -127,7 +127,8 @@ API gw 에서 주문서비스 `GET /orders/{orderId}` 를 테스트 한다고 �
 컨슈머 계약 테스트는 비즈니스 로직을 빠짐없이 체크하는 테스트가 아니다.
 mock controller 테스트 이다.
 
-![](/images/posts/a06fcb5e-61a8-475c-8b93-fe3b39863e27-image.png)
+![컨슈머 팀마다 자기 계약 테스트를 PR로 주문 서비스 배포 파이프라인에 추가하고, 이 테스트들이 주문 서비스를 검증한다](../../public/images/posts/2022-08-27-9-1/03-consumer-contract-suites.svg)
+
 > 컨슈머쪽 개발자가 프로바이더 쪽에 테스트 스위트를 추가한다!? 
 > 코드 반영은 PR을 요청하는식이라니..
 > 역시나 배포 파이프라인이 컨슈머쪽에 있다.
@@ -147,7 +148,7 @@ mock controller 테스트 이다.
 Pact 프레임워크군 중 하나.
 그루비 DSL 작성 가능.
 
-![](/images/posts/60a14b22-5e68-4e4d-ae3a-feb929fd818f-image.png)
+![컨슈머가 쓴 계약으로 프로바이더가 주문 서비스를 검증한 뒤 메이븐 저장소에 발행하고, 컨슈머가 그 jar로 게이트웨이 테스트를 작성하는 순서](../../public/images/posts/2022-08-27-9-1/04-spring-cloud-contract-flow.svg)
 
 
 1. 계약 작성. 작성된 계약은 pr 로 주문서비스에 전달

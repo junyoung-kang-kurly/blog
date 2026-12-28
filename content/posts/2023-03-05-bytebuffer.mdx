@@ -36,3 +36,5 @@ ByteBuffer를 사용하는 이유는 다음과 같다:
 
 - **mark**  
   mark는 ByteBuffer에서 position 값을 저장하는 역할을 한다. `mark()` 메서드를 호출하면 현재의 position 값을 mark 값으로 설정할 수 있고, `reset()` 메서드를 호출하면 mark 값으로 position 값을 변경할 수 있다.
+
+![position부터 limit 직전까지가 읽고 쓸 수 있는 칸이고, reset 하면 position이 mark로 돌아가는 그림](../../public/images/posts/2023-03-05-bytebuffer/01-position-limit-mark.svg)

@@ -73,6 +73,9 @@ Result get(Creteria creteria) {
 
 
 ### 두 방식의 차이점 정리
+
+![Delegator 방식은 Req와 Res가 서비스까지 들어가고, 고수준 레이어 방식은 컨트롤러에서 멈춘다](../../public/images/posts/2023-05-24-application-service/01-req-res-boundary.svg)
+
 기본적으로 코드의 총량은 1번 방식이 간결하다.
 컨트롤러가 많은 일을 하는 패턴은 MVC 패턴이 익숙한 사람이라면 낯설어 하는 편 인것 같다.
 모델이란것이 Controller 내부에 여기저기 돌아다니고 있기 때문일까?

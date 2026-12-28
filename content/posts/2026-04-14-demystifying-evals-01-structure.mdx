@@ -87,11 +87,15 @@ flexibility—also make them harder to evaluate.
 
 원문에는 이 차이를 보여주는 다이어그램이 있다. 왼쪽의 단순한 eval은 프롬프트 → 응답 → 채점의 직선이다. 오른쪽의 복잡한 코딩 에이전트 eval은 여러 도구 호출, 분기, 상태 변경이 얽힌 그래프다. 직선과 그래프의 차이만큼 평가의 난이도가 다르다.
 
+![Single-turn eval은 프롬프트, 응답, 채점의 직선이고 에이전트 eval은 도구 호출과 환경 상태가 도는 루프를 채점한다](../../public/images/posts/2026-04-14-demystifying-evals-01-structure/01-line-vs-loop.svg)
+
 ---
 
 ## 2. 용어 사전: 8개 핵심 개념
 
 원문은 eval의 구성 요소를 8개 용어로 정의한다. 이 용어들은 이후 편에서 계속 등장하므로 하나씩 짚어둔다.
+
+![evaluation harness가 suite의 task를 꺼내 agent harness에 여러 번 시도시키고, 남은 transcript와 outcome을 grader로 채점한다](../../public/images/posts/2026-04-14-demystifying-evals-01-structure/02-terms-map.svg)
 
 ### 2-1. task (문제)
 
@@ -166,6 +170,8 @@ the environment's SQL database.
 ```
 
 에이전트가 "항공편이 예약되었습니다"라고 말하는 것은 transcript에 기록된 내용이다. 하지만 실제로 SQL 데이터베이스에 예약 레코드가 존재하는지는 outcome이다. 이 둘은 다를 수 있다. 에이전트가 "예약 완료"라고 답했지만 실제로는 API 호출이 실패해서 예약이 안 되었을 수 있다. transcript만 보면 성공이지만, outcome을 확인하면 실패다.
+
+![에이전트는 예약되었다고 말했지만 DB에는 예약 레코드가 없어, transcript만 보면 성공이고 outcome을 보면 실패다](../../public/images/posts/2026-04-14-demystifying-evals-01-structure/03-transcript-vs-outcome.svg)
 
 이 구분이 에이전트 eval에서 핵심적인 이유가 있다. 에이전트가 도구를 사용하고 환경 상태를 바꾸기 때문이다. 챗봇은 답변만 하므로 transcript만 검증하면 된다. 하지만 에이전트는 실제 환경에 영향을 미치므로, 환경의 최종 상태(outcome)를 반드시 검증해야 한다.
 

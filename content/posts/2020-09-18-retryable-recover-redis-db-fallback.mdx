@@ -67,6 +67,9 @@ public class StoreBeaconService {
 }
 
 ```
+
+![평소에는 레디스에서 조회하고, 레디스 장애로 예외가 나면 재시도 없이 @Recover 메소드가 DB를 조회하는 흐름](../../public/images/posts/2020-09-18-retryable-recover-redis-db-fallback/01-recover-fallback.svg)
+
 ## 4. Conclusion
 1. spring-retry 으로 redis 장애발생시 DB를 조회하는 장애 대비 패턴을 구현했다.
 2. spring-retry 만으로는 `circuit breaker pattern` 의 `Halp Open` 개념이 없다.

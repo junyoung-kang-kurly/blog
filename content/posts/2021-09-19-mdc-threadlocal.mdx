@@ -42,6 +42,8 @@ log.info(MDC.get("tran_id"))
 
 쓰레드바운드 이기 때문이다.
 
+![요청마다 쓰레드가 다르고 쓰레드마다 자기 Map이 있어서 필터에서 put한 tran_id를 같은 쓰레드의 서비스에서 get하고 마지막에 clear하는 흐름](../../public/images/posts/2021-09-19-mdc-threadlocal/01-map-per-thread.svg)
+
 
 ### 로그스태시 에서 중요한 정보로 쓸수 있다.
 라인별로 로그가 남게되는데 이것을 엮어서 볼때 MDC 의 컨텍스트는 매우 유용하다.

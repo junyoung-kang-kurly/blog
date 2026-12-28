@@ -58,6 +58,8 @@ plush가 되지 않은 상태에서 복사를 했기 때문이다.
 Dto 생성을 Service 밖에서 만드는것도 생각해볼수 있다.
 이땐 또 LazyLoading이 동작하지 않는다.
 
+![Dto를 트랜잭션 안에서 만들면 updatedAt이 옛날 값이고, 밖에서 만들면 LazyLoading이 안되는 비교](../../public/images/posts/2023-09-07-transactional-audit-lazyloading/01-dto-inside-or-outside.svg)
+
 
 
 ### 결론

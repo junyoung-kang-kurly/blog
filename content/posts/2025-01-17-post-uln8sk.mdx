@@ -174,6 +174,8 @@ class TransferDomainService {
 내부 구현을 모르고도 협업할 수 있다.
 `send` 인터페이스와 로직은 보편언어에서 벗어나지 않는다.
 
+![응용서비스는 send만 부르고, 주입받은 리파지토리와 퍼사드는 TransferDomainService 뒤에 있다. 네트워크 전송은 퍼사드가 숨긴다](../../public/images/posts/2025-01-17-post-uln8sk/01-transfer-domain-service.svg)
+
 ### 구성 단위
 
 > 구성 단위가 중간 크기인 무상태 서비스는 대형 시스템에서 재사용하기 더 쉬울 수 있는데,

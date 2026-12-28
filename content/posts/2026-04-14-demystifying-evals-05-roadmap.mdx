@@ -17,6 +17,8 @@ seriesOrder: 5
 
 원문의 마지막 파트인 "Going from zero to one"은 정확히 이 질문에 답한다. Step 0부터 Step 8까지의 로드맵을 제시하고, eval만으로는 부족한 이유를 Swiss Cheese Model로 설명한다. 이 편은 그 로드맵을 따라가며 각 단계의 사례와 함의를 풀어본다.
 
+![Step 0부터 8까지 태스크 수집, 문제 세트, harness와 grader, 장기 운영 순으로 이어지고, 운영하면서 태스크를 계속 보탠다](../../public/images/posts/2026-04-14-demystifying-evals-05-roadmap/01-roadmap.svg)
+
 ---
 
 ## 태스크 수집: Step 0 ~ 2
@@ -162,6 +164,8 @@ Balancing undertriggering vs overtriggering took many rounds of refinement.
 ```
 
 Claude.ai의 웹 검색 eval은 두 가지 유형의 쿼리를 포함한다. 검색해야 하는 쿼리(날씨 정보)와 자체 지식으로 답해야 하는 쿼리("Apple을 누가 창업했는가?"). undertriggering(검색해야 할 때 안 하는 것)과 overtriggering(안 해도 될 때 하는 것)의 균형을 잡는 데 여러 라운드의 개선이 필요했다.
+
+![무엇이든 검색하는 에이전트는 검색해야 할 질문만 테스트하면 만점이지만, 검색이 필요 없는 질문까지 넣으면 과한 검색이 드러난다](../../public/images/posts/2026-04-14-demystifying-evals-05-roadmap/02-two-sided.svg)
 
 이 사례가 보여주는 교훈은 양방향 테스트가 단순히 "긍정/부정 케이스를 반반 넣자"가 아니라는 점이다. 검색 트리거의 경계선을 찾는 것이 핵심이다. "서울 오늘 날씨"는 명확히 검색해야 하고, "Apple 창업자"는 명확히 안 해도 된다. 하지만 "최신 iPhone 가격"은? "지난주 삼성 주가"는? 경계선 근처의 케이스가 eval을 정교하게 만든다. 그리고 이 경계선은 한 번에 정해지지 않는다. 여러 라운드의 반복이 필요하다.
 
@@ -460,6 +464,8 @@ combined → failures that slip through one layer caught by another.
 어떤 단일 평가 레이어도 모든 이슈를 잡지 못한다. 여러 방법을 결합하면, 한 레이어를 빠져나간 실패가 다른 레이어에서 잡힌다. 이것이 Swiss Cheese Model이다.
 
 스위스 치즈는 구멍이 있다. 한 장으로는 빛이 통과할 수 있다. 하지만 여러 장을 겹치면, 한 장의 구멍이 다른 장의 막힌 부분과 겹쳐서 빛이 통과하지 못한다. 각 평가 방법이 치즈 한 장이다. 구멍(놓치는 이슈)이 있지만, 여러 장을 겹치면 전체적으로 견고해진다.
+
+![한 평가 방법의 구멍을 빠져나간 문제가 다음 방법에서 잡히는 Swiss Cheese Model](../../public/images/posts/2026-04-14-demystifying-evals-05-roadmap/03-swiss-cheese.svg)
 
 원문은 6가지 평가 방법을 비교한다.
 

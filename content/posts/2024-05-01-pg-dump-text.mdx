@@ -14,6 +14,8 @@ pg_dump로 plain 덤프 파일을 만들면 직접 편집해야 할 때가 있�
 이럴 땐 `sed`로 수정하는 게 편하다.
 복구는 `pg_restore`가 아니라 `psql`을 써야 한다.
 
+![plain 덤프는 텍스트라 sed로 고쳐서 psql로 복구하고, custom 덤프는 바이너리라 pg_restore로 복구하는 그림](../../public/images/posts/2024-05-01-pg-dump-text/01-plain-vs-custom.svg)
+
 ### plain 덤프
 
 pg_dump에서 포맷 옵션으로 plain을 쓰면 된다.

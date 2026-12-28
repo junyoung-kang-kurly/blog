@@ -19,6 +19,8 @@ tags: ["spring", "transaction", "junit"]
 
 단점은 @Transactional 의 경계가 생기는 문제가 대부분이고 크리티컬한 편이다.
 
+![테스트의 @Transactional은 경계가 서비스 밖까지 넓고 끝나면 롤백하기 때문에 updatedAt, after commit, LazyLoading이 프로덕션과 다르게 동작하는 비교](../../public/images/posts/2023-11-02-spring-test-transactional/01-transaction-boundary.svg)
+
 1. flush 되어야 처리되는 Audit 정보가 끝까지 처리되지 않음 (updatedAt, version이 올라가질 않음)
 2. 레이지로딩이 안될 곳에서도 됨
 3. 커밋이 안됐으니 after commit 관련은 동작하지 않음

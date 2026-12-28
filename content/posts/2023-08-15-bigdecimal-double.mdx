@@ -85,13 +85,16 @@ https://als2019.tistory.com/15 에 따르면, 6자리는 10cm, 7자리는 1cm의
 멀티폴리곤 같은건 무수히 많은 좌표를 찍을 것이다.
 당연하지만 BigDecimal 연산은 double,float에 비하면 오버헤드가 있을수밖에 없다.
 
+![좌표 127.0883736632023에서 소수 6자리는 10cm, 7자리는 1cm 해상도라 그 뒤 자리는 저장해도 낭비라는 그림](../../public/images/posts/2023-08-15-bigdecimal-double/01-coordinate-digits.svg)
+
 
 ### 끝으로, 다른 사람의 글을 인용하여 double을 강조하겠다
 일반적으로 double로도 은행시스템을 다룬 경험
 ![](/images/posts/70beb8b6-e5e4-48e6-9015-2d955da7a512-image.png)
 
 BigDecimal과 double의 벤치마크
-![](/images/posts/9e469998-6353-4e58-a5b6-cc3abd24a0bb-image.png)
+
+![실행 시간이 double 0.335ns, BigDecNoRecip 301.909ns, BigDecimal 356.031ns인 벤치마크 막대 차트](../../public/images/posts/2023-08-15-bigdecimal-double/02-benchmark.svg)
 
 
 

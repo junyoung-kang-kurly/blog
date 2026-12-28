@@ -11,7 +11,7 @@ tags: ["index", "mysql"]
 높이(뎁스) 가 다르다. (한쪽으로 편향적이다)
 이러면 26을 찾을때는 2뎁스, 18을 찾을때는 4뎁스가 된다.
 
-![](/images/posts/66947bdd-6327-41d1-a8a7-4809985bb94f-image.png)
+![한쪽으로 치우친 이진트리에서 26은 2뎁스, 18은 4뎁스까지 내려가야 찾는다](../../public/images/posts/2023-02-11-10/01-skewed-binary-tree.svg)
 
 그래서 나온것이 B-tree 인덱스.
 높이가 같다. (밸런스)
@@ -20,8 +20,13 @@ B-tree 인덱스는 clustered index, non-clustered index 로 나뉜다.
 
 
 ## clustered index
-![](/images/posts/fec06933-87ca-4eb6-b669-1ac950e2f5dc-image.png)
+
+![clustered index는 리프 페이지가 곧 데이터 페이지라서 CCC를 찾으면 데이터까지 바로 나온다](../../public/images/posts/2023-02-11-10/02-clustered-index.svg)
+
 > 영상 위치 링크 : https://youtu.be/P5SZaTQnVCA?t=568
+
+- 테이블당 1개만 있을수 있다.
+- PK 제약조건으로 컬럼을 만들면 자동으로 생긴다.
 
 `루트페이지`, `브랜치페이지`, `리프페이지가` 로 존재한다.
 이런 구조는 이는 non-clustered index도 마찬가지 이다.
@@ -35,13 +40,13 @@ B-tree 인덱스는 clustered index, non-clustered index 로 나뉜다.
 과연 어떻게 동작할까?
 
 
-![](/images/posts/37ae4e29-7f20-4971-b99b-54d2a64fbbcc-image.png)
+![KKK가 들어가야 할 리프 페이지가 GGG, HHH, LLL로 꽉 차서 빈칸이 없다](../../public/images/posts/2023-02-11-10/03-before-insert.svg)
 
 KKK를 추가하기 위해 새로운 페이지를 만들고 쓰면 될거같다.
 그런데 생각보다 많은 일이 발생한다.
 아래 그림을 보자.
 
-![](/images/posts/ed58806f-d316-4017-ac1a-af84337735cd-image.png)
+![LLL이 새 리프로 옮겨 가고 새 브랜치와 새 루트까지 생겨서 페이지 3개가 늘어난다](../../public/images/posts/2023-02-11-10/04-page-split.svg)
 
 새로운 페이지를 만들고 LLL을 이동 시킨다. 
 KKK만 새로운 페이지에 두면 밸런스드하지 않기 때문 이다.
@@ -63,8 +68,14 @@ clustreed-index 를 균형있게 재정렬 해야 되는데, 이는 곧`데이�
 
 
 ## non-clustered index 
-![](/images/posts/4bfd24c3-044d-4c3b-92f4-4288e62951e6-image.png)
+
+![non-clustered index는 리프 페이지에 주소만 있어서 데이터 페이지를 한 번 더 찾아간다](../../public/images/posts/2023-02-11-10/05-non-clustered-index.svg)
+
 > 영상 위치 링크 : https://youtu.be/P5SZaTQnVCA?t=797
+
+- 보조 인덱스(Secondary Index) 라고도 한다.
+- 테이블에 여러개 있을수 있다.
+- Unique 제약조건으로 컬럼을 만들면 자동으로 생긴다.
 
 
 리프페이지에 데이터를 직접 가지고 있지 않음. (대신 페이지 주소를 가지고있다)

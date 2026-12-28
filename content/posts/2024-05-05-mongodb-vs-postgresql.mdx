@@ -27,14 +27,14 @@ PostgreSQL에 유리한 방식으로 진행됐을까 의심도 들 수 있지만
 
 OLTP에서 PostgreSQL이 압도적으로 빠르다.
 
-![](/images/posts/0d70f0f0-160d-40c4-ad2d-a3e0468d22ef-image.png)
+![OLTP 초당 처리 수는 네 조건 모두 PostgreSQL이 MongoDB보다 2.7~3.2배 높다](../../public/images/posts/2024-05-05-mongodb-vs-postgresql/01-oltp-ops.svg)
 
 ## OLAP 벤치마크
 
 OLAP에서도 PostgreSQL이 대체로 우세했다.
 Query A만 22% 느렸고, 나머지는 PostgreSQL이 우세했다.
 
-![](/images/posts/839cf2d4-b42c-452d-9037-f5be13472961-image.png)
+![OLAP 실행 시간은 Query A만 MongoDB가 짧고 B, C, D는 PostgreSQL이 짧다](../../public/images/posts/2024-05-05-mongodb-vs-postgresql/02-olap-time.svg)
 
 Query A가 느린 이유가 궁금해서 쿼리를 첨부한다.
 플랜을 봐야 정확한 이유를 알 수 있을 것 같다.

@@ -64,6 +64,8 @@ B에서 C를 `implementation`으로 추가했다면 C는 전이되지 않는다.
 A에서 C를 못 쓰는 이유는 `implementation`이 runtimeClasspath에만 전이되기 때문이다.
 compileClasspath까지 전이되는 `api`를 쓰면 해결된다.
 
+![B가 C를 implementation으로 추가하면 A의 compileClasspath에만 C가 없고, api로 추가하면 두 클래스패스에 모두 있는 그림](../../public/images/posts/2024-09-01-implementation/01-implementation-vs-api-classpath.svg)
+
 ### implementation과 api의 의존성 전이 차이
 
 api 모듈 -> core 모듈 구조를 예로 든다.
