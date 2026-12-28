@@ -22,7 +22,7 @@ ByteBuffer를 사용하는 이유는 다음과 같다:
   ByteBuffer를 사용하면 Big-endian이나 Little-endian 같은 바이트 순서를 지정할 수 있다. 이는 네트워크 프로토콜 같은 특정한 데이터 형식과 호환되는 바이트 순서를 사용해야 할 때 유용하다.
 
 - **Thread-Safe 사용법**  
-  ByteBuffer는 기본적으로 Thread-Safe하지 않지만, `slice()`, `asReadOnlyBuffer()`, `duplicate()` 같은 메서드를 사용해서 새로운 ByteBuffer 인스턴스를 생성하면, 다중 스레드 환경에서도 안전하게 사용할 수 있다. 이 경우 원본 버퍼의 상태를 공유하는 대신, 독립적인 버퍼를 사용하게 된다.
+  ByteBuffer는 기본적으로 Thread-Safe하지 않지만, `slice()`, `asReadOnlyBuffer()`, `duplicate()` 같은 메서드로 새로운 ByteBuffer 인스턴스를 만들면 position, limit, mark를 각자 갖게 된다. 그래서 여러 스레드가 각자 읽는 용도로는 쓸 수 있다. 다만 메모리는 원본과 공유하기 때문에, 누군가 쓰기를 하면 안전하지 않다.
 
 ---
 

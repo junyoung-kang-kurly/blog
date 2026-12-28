@@ -10,8 +10,8 @@ tags: ["java", "spring"]
 SpEL은 사칙/논리/관계 연산을 **중위 표현식 그대로** 평가할 수 있다.
 
 - 사칙연산: `+` `-` `*` `/`
-- 논리연산: `&` `|` `!`
-- 관계연산: `>` `<` `==` `!=` `in`
+- 논리연산: `and`(`&&`) `or`(`||`) `not`(`!`)
+- 관계연산: `>` `<` `==` `!=`
 
 괄호가 포함된 복잡한 표현도 가능하다.
 
@@ -57,18 +57,13 @@ void shouldEvaluation_withSpel() {
 클라이언트로 전달받는 JSON 예시는 다음과 같다.
 
 ```json
-"evaluators" :
-[
-  {
-    "var" : "a",
-    "type" : "timeRange",
-    "factor" : [0, 17]
-  },
-  {
-    "var" : "b",
-    "type" : "threashhold",
-    "factor" : [10]
-  }
-]
-"expression" : "(#a or #b) and (!#c and !#d)"
+{
+  "evaluators" : [
+    { "var" : "a", "type" : "time", "factor" : [1, 23] },
+    { "var" : "b", "type" : "threashhold", "factor" : [5] },
+    { "var" : "c", "type" : "text", "factor" : ["제목1"] },
+    { "var" : "d", "type" : "text", "factor" : ["제목2"] }
+  ],
+  "expression" : "(#a or #b) and (!#c and !#d)"
+}
 ```

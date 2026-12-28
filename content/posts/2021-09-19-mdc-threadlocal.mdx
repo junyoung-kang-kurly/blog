@@ -26,8 +26,8 @@ log.info("내용"); 라고 적으면 해당 로그는 파일에 "내용" 이라�
 ```java
 public class MDCFilter implements Filter {
 	public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) {
-		MDC.set("tran_id", random());
-		chain.dofilter(req, res);
+		MDC.put("tran_id", random());
+		chain.doFilter(req, res);
 		MDC.clear();
 	}
 }
@@ -48,7 +48,27 @@ log.info(MDC.get("tran_id"))
 ### 로그스태시 에서 중요한 정보로 쓸수 있다.
 라인별로 로그가 남게되는데 이것을 엮어서 볼때 MDC 의 컨텍스트는 매우 유용하다.
 따라서 로그스태시에 다음과 같이 MDC 정보를 함께 전달하면 검색 활용도가 높아진다.
-![](/images/posts/e4beaff1-b112-40e5-916d-55bf926c88c7-image.png)
+
+```xml
+<encoder class="net.logstash.logback.encoder.LogstashEncoder">
+  <jsonFactoryDecorator class="com.example.logging.LogstashEncoderDecorator" />
+  <fieldNames>
+    <levelValue>[ignore]</levelValue>
+  </fieldNames>
+  <provider class="net.logstash.logback.composite.loggingevent.ArgumentsJsonProvider"/>
+  <includeMdcKeyName>transaction_id</includeMdcKeyName>
+  <includeMdcKeyName>client_ip</includeMdcKeyName>
+  <includeMdcKeyName>uri</includeMdcKeyName>
+  <includeMdcKeyName>username</includeMdcKeyName>
+  <includeMdcKeyName>http_method</includeMdcKeyName>
+  <includeMdcKeyName>user_agent</includeMdcKeyName>
+  <includeMdcKeyName>app_version</includeMdcKeyName>
+  <includeMdcKeyName>app_version_name</includeMdcKeyName>
+  <includeMdcKeyName>device_model</includeMdcKeyName>
+  <includeMdcKeyName>client_type</includeMdcKeyName>
+  <includeMdcKeyName>requested_by</includeMdcKeyName>
+</encoder>
+```
 
 여기까지 MDC 의 용법을 알아봤다.
 그런데 한번 put 하면 이후 어디서든 get 할수 있는 메커니즘은`ThreadLocal` 을 모르고서는 이해할수 없다.
@@ -114,8 +134,11 @@ org.slf4j.MDC 의 javadoc 에 힌트가 있다.
 - MDC는 스레드 단위로 관리됩니다. 
 - 자식 스레드는 부모의 매핑된 진단 컨텍스트 복사본을 자동으로 상속합니다.
 
-인터리브 라는 단어가 어렵긴 한데, 대략 메모리를 나눠서 관리하는 기법이라는 용어 정도로 이해하면 될듯 하다. 
-여기서는 컨텍스트를 쓰레드마다 나눠서 관리 한다고 여기면 된다.
+인터리브 라는 단어가 어렵긴 한데, 여러 요청의 로그가 서로 뒤섞여서 찍히는것 정도로 이해하면 될듯 하다. 
+컨텍스트를 쓰레드마다 나눠서 관리하니 뒤섞여 있어도 어떤 요청의 로그인지 구분할수 있다.
+
+참고로 마지막 줄의 상속은 옛날 얘기이고, 지금 logback 은 자식 스레드에 복사해주지 않는다.
+다른 쓰레드로 넘길때는 직접 옮겨줘야 한다.
 
 
 

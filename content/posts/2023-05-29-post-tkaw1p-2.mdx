@@ -66,7 +66,7 @@ for (int i = 0; i < 100; i++) {
     .getProducerRecord()
     .value();
     
-    list.add(value.getId());
+    ids.add(value.getId());
 }
 deleteOutBoxMessageBy(ids);
 ```
@@ -89,7 +89,7 @@ for (int i = 0; i < 100; i++) {
 }
 
 List<Id> ids = list.stream()
-    .map(CompletableFuture::join)  // join 에서 블로킹이 발생하지만 stream으로 동작
+    .map(CompletableFuture::join)  // join 에서 블로킹이 발생하지만 이미 다 보내둔 상태
     .map(SendResult::getProducerRecord)
     .map(ProducerRecord::value)
     .map(Dto::getId)
@@ -99,8 +99,8 @@ deleteOutBoxMessageBy(ids);
 
 future리스트를 반환하고, 스트림에서 join을 사용한다.
 join 자체는 블로킹을 하기 때문에 뭔가 블로킹스럽게 동작할거 같다.
-하지만 stream 에 있는 CompletableFuture는 **ForkJoin 을 이용해 개별 처리후 조인 하여 처리한다.**
-따라서 parallelStream을 쓰지 않아도 병렬적으로 처리된다.
+하지만 for문에서 **send를 이미 전부 보내두었기 때문에, 하나를 기다리는 동안 나머지 응답도 같이 도착한다.**
+따라서 parallelStream을 쓰지 않아도 기다리는 시간이 겹쳐서 빨리 끝난다.
 
 ![블로킹은 확인을 받고 다음을 보내 시간이 쌓이고, 논블로킹은 다 보내고 모아서 확인해 먼저 끝나는 타임라인](../../public/images/posts/2023-05-29-post-tkaw1p-2/02-blocking-vs-nonblocking.svg)
 

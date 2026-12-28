@@ -127,7 +127,7 @@ Response<OrderDto> cancel(Req req) {
 OrderDto cancel(Req req) {
 	Order order = orderRepository.find(req);  // (1) is not query
     order.cancel();  // (2)
-    OrderDto.from(order);  // (3) is not query
+    return OrderDto.from(order);  // (3) is not query
 }
 ```
 

@@ -62,7 +62,7 @@ brew bundle --file=~/dotfiles/Brewfile
 
 - `--no-upgrade`: 이미 설치된 패키지는 업그레이드하지 않음
 - `--verbose`: 상세 로그 출력
-- `--force`: 오류가 나도 계속 진행
+- `--force`: 이미 있는 앱이나 파일이 있어도 덮어쓰고 설치
 
 ## Brewfile 예시
 
@@ -127,8 +127,8 @@ brew bundle check
 Brewfile에 명시된 목록을 출력한다.
 
 ```bash
-# 모든 항목 나열
-brew bundle list
+# 모든 항목 나열 (옵션이 없으면 Formula만 나온다)
+brew bundle list --all
 
 # 특정 타입만 나열
 brew bundle list --brews    # Formula만

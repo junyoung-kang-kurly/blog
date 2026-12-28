@@ -38,8 +38,9 @@ uv를 쓰면 이 과정이 훨씬 깔끔해진다.
 4. **`uv pip freeze > requirements.txt`**
 
 [실행할 때]
-1. **`uv pip sync requirements.txt`** (`pip install -r` 대신 이걸 쓰면, 훨씬 빠르고 정확하게 의존성을 동기화해줌)
-2. **`uv run python main.py`** (가상환경을 매번 `activate` 할 필요 없이 바로 실행 가능)
+1. **`uv venv`**
+2. **`uv pip sync requirements.txt`** (`pip install -r` 대신 이걸 쓰면, 훨씬 빠르고 정확하게 의존성을 동기화해줌)
+3. **`uv run python main.py`** (가상환경을 매번 `activate` 할 필요 없이 바로 실행 가능)
 
 
 
@@ -74,5 +75,5 @@ uv를 쓰면 이 과정이 훨씬 깔끔해진다.
 
 ![uvx가 pypi.org에서 받은 도구를 내 프로젝트가 아닌 uv 캐시에 두고 바로 실행하는 흐름](../../public/images/posts/2025-08-16-pip-uv/01-uvx.svg)
 
-> 마치 메이븐 로컬저장소 (`~/.m2` 경로) 에 내려받는것과 유사하게, uv도 중앙저장소가 있고 위치는 `~/.cache/uv` 이다.
+> 마치 메이븐 로컬저장소 (`~/.m2` 경로) 에 내려받는것과 유사하게, uv도 로컬 저장소(캐시)가 있고 위치는 `~/.cache/uv` 이다.
 

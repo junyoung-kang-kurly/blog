@@ -21,16 +21,17 @@ tags: ["spring", "cache", "redis"]
 ### 2.1 redisCacheManager 빈과 ehCacheManager 빈을 등록
 
 ```
-// redis cache manager 빈 등록
+// redis cache manager 빈 등록. CacheManager 가 2개 이상이면 하나는 @Primary 가 필요하다
+@Primary
 @Bean(name = "redisCacheManager")
-public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+public CacheManager redisCacheManager(RedisConnectionFactory connectionFactory) {
   return RedisCacheManager.builder(connectionFactory).build();
 }
 
-// redis cache manager 빈 등록
+// ehcache cache manager 빈 등록
 @Bean(name = "ehCacheManager")
-public CacheManager cacheManager() {
-  return new EhCacheManager();
+public CacheManager ehCacheManager() {
+  return new EhCacheCacheManager();
 }
 ```
 
@@ -42,8 +43,8 @@ public MyDto find(Integer id){
   return new MyDto(id);
 }
 ```
-> key 를 생략하면 메소드명::파라미터값 으로 자동 등록 된다.
-> 하지만 메소드 이름을 리팩토링 하게되면 키도 바뀌게 되기 때문에 가급적 명시하도록 하자.
+> key 를 생략하면 캐시이름::파라미터값 으로 자동 등록 된다.
+> 메소드명은 들어가지 않아서, 캐시이름이 같은 메소드끼리는 파라미터가 같으면 키가 겹친다. 가급적 명시하도록 하자.
 
 
 ## 3. Conclusion

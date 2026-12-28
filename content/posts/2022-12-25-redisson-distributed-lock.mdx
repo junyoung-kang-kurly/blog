@@ -49,7 +49,7 @@ public class SampleService {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
-            if (lock.isLocked()) {
+            if (lock.isHeldByCurrentThread()) {  // 내가 잡은 락일때만 해제
                 lock.unlock();
             }
         }

@@ -71,7 +71,7 @@ CallerRunsPolicy 이외에 다른 옵션들도 있지만 설명 생략한다.
 CallerRunsPolicy는, reject 됐을때 Caller 가 처리하고 태스크는 지운다.
 
 높은 스루풋에 의해 MaxPoolSize 만큼 늘어난 pool은, 시간이 지나면 다시 CorePoolSize 줄어든다.
-사용되지 않는 풀이 정리 대상이 되는데, 대략 10초정도 안쓰면 정리되더라. (정확한 알고리즘은 모르겠다)
+사용되지 않는 풀이 정리 대상이 되는데, 기본값으로는 60초동안 안쓰면 정리된다. (`setKeepAliveSeconds` 로 조절할수 있다)
 
 ### 2. TaskDecorator
 잘 쓰여진곳이 많아서 생략

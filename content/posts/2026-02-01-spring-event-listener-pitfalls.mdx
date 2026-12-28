@@ -36,8 +36,8 @@ public class EmailListener {
     @EventListener
     public void sendEmail(OrderCreated event) {
         // 트랜잭션 커밋 전에 실행됨
-        // 주문 조회 시 데이터가 없을 수 있음!
-        Order order = orderRepository.findById(event.getOrderId()); // null일 수 있음!
+        // 이후 롤백되면 주문은 없는데 메일만 나가게 된다!
+        Order order = orderRepository.findById(event.getOrderId());
     }
 }
 ```
@@ -126,12 +126,13 @@ public void sendEmail(OrderCreated event) {
 @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 public void sendEmail(OrderCreated event) {
     // 이미 커밋된 후라 예외가 트랜잭션 롤백을 유발하지 않음
-    // 단, 예외는 여전히 caller에게 전파됨 (에러 응답, 로깅 등 영향)
-    // 동기 실행이므로 응답 시간에도 영향
+    // 예외는 caller에게 전파되지 않고 로그만 남음
+    // 단, 동기 실행이므로 응답 시간에는 영향
 }
 ```
 
-예외 전파를 완전히 차단하려면 `@Async`와 함께 사용하거나 try-catch로 감싸야 한다.
+실패가 로그로만 남으니, 재시도 같은 처리가 필요하면 try-catch로 직접 감싸야 한다.
+응답 시간까지 분리하려면 `@Async`와 함께 사용한다.
 
 
 ## 이벤트 순서 의존
@@ -143,21 +144,19 @@ public void sendEmail(OrderCreated event) {
 ```java
 // ❌ 위험: 실행 순서가 보장되지 않음!
 @EventListener
-@Order(1)
 public void saveToDatabase(OrderCreated event) {
     orderRepository.save(event.toOrder());
 }
 
 @EventListener
-@Order(2)  // @Order가 있어도 다른 Bean의 순서는 보장 안됨
 public void sendNotification(OrderCreated event) {
     // DB에 저장된 후라고 가정하면 위험!
     Order order = orderRepository.findById(event.orderId()); // null일 수 있음!
 }
 ```
 
-`@Order`는 **같은 Bean 내** 에서만 의미가 있다.
-다른 Bean 간의 순서는 Spring의 Bean 로딩 순서에 따라 달라질 수 있다.
+`@Order`를 붙이면 다른 Bean의 리스너끼리도 순서를 정할 수 있다.
+다만 동기 리스너일 때만 그렇다. `@Async` 리스너는 각자 다른 스레드에서 돌기 때문에 순서가 보장되지 않는다.
 
 ### 해결책 1: 단일 리스너에서 순차 처리
 
