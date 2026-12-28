@@ -32,7 +32,7 @@ ByteBuffer를 사용하는 이유는 다음과 같다:
   position은 현재 ByteBuffer에서 읽거나 쓰기가 시작될 위치를 나타낸다. 즉, ByteBuffer에서 읽거나 쓰기를 할 때는 position 값부터 시작된다.
 
 - **limit**  
-  limit는 ByteBuffer에서 읽거나 쓸 수 있는 데이터의 한계치를 나타낸다. limit 값은 ByteBuffer를 생성할 때 지정되며, 데이터를 쓸 때는 limit 값까지만 쓸 수 있다. 또한, 데이터를 읽을 때도 limit 값까지만 읽을 수 있다.
+  limit는 ByteBuffer에서 읽거나 쓸 수 있는 데이터의 한계치를 나타낸다. limit 값은 처음엔 capacity(전체 크기)와 같고, 다 쓰고 나서 `flip()`을 부르면 쓴 위치까지로 줄어든다. 데이터를 쓸 때는 limit 값까지만 쓸 수 있다. 또한, 데이터를 읽을 때도 limit 값까지만 읽을 수 있다.
 
 - **mark**  
   mark는 ByteBuffer에서 position 값을 저장하는 역할을 한다. `mark()` 메서드를 호출하면 현재의 position 값을 mark 값으로 설정할 수 있고, `reset()` 메서드를 호출하면 mark 값으로 position 값을 변경할 수 있다.

@@ -99,8 +99,8 @@ public class NotificationListener {
 ### 해결책 1: 비동기 처리 (권장)
 
 ```java
-@EventListener
 @Async
+@TransactionalEventListener  // @EventListener 로 하면 커밋 전에 실행될 수 있다
 public void sendEmail(OrderCreated event) {
     emailService.send(...);
     // 예외가 발생해도 발행자에게 전파되지 않음
@@ -111,8 +111,8 @@ public void sendEmail(OrderCreated event) {
 >
 > 트랜잭션 컨텍스트가 전파되지 않으므로, 리스너 내부에서 DB 작업은 새 트랜잭션으로 시작된다.
 > ```java
-> @EventListener
 > @Async
+> @TransactionalEventListener
 > public void handle(OrderCreated event) {
 >     // 여기서 호출하는 @Transactional 메서드는 새 트랜잭션
 >     orderService.updateStatus(event.getOrderId());
@@ -174,7 +174,7 @@ public void handleOrderCreated(OrderCreated event) {
 @EventListener
 public void saveOrder(OrderCreated event) {
     Order order = orderRepository.save(event.toOrder());
-    eventPublisher.publish(new OrderPersisted(order.getId()));
+    eventPublisher.publishEvent(new OrderPersisted(order.getId()));
 }
 
 @EventListener
@@ -185,28 +185,21 @@ public void sendNotification(OrderPersisted event) {
 }
 ```
 
-### 해결책 3: SmartApplicationListener
+### 해결책 3: @Order로 순서 지정
 
-순서가 정말 중요하면 `SmartApplicationListener`를 구현한다:
+리스너를 꼭 나눠야 한다면 `@Order`로 순서를 명시한다. 낮을수록 먼저 실행된다.
 
 ```java
-@Component
-public class OrderedEmailListener implements SmartApplicationListener {
-    
-    @Override
-    public int getOrder() {
-        return 100; // 낮을수록 먼저 실행
-    }
-    
-    @Override
-    public boolean supportsEventType(Class<? extends ApplicationEvent> eventType) {
-        return OrderCreated.class.isAssignableFrom(eventType);
-    }
-    
-    @Override
-    public void onApplicationEvent(ApplicationEvent event) {
-        // ...
-    }
+@EventListener
+@Order(1)
+public void saveToDatabase(OrderCreated event) {
+    orderRepository.save(event.toOrder());
+}
+
+@EventListener
+@Order(2)
+public void sendNotification(OrderCreated event) {
+    // saveToDatabase 다음에 실행됨
 }
 ```
 
@@ -222,13 +215,13 @@ public class OrderedEmailListener implements SmartApplicationListener {
 @EventListener
 public void onOrderCreated(OrderCreated event) {
     inventoryService.reserve(event.orderId());
-    eventPublisher.publish(new InventoryReserved(event.orderId()));
+    eventPublisher.publishEvent(new InventoryReserved(event.orderId()));
 }
 
 @EventListener
 public void onInventoryReserved(InventoryReserved event) {
     // 비즈니스 로직 실수로 OrderCreated 다시 발행
-    eventPublisher.publish(new OrderCreated(event.orderId()));
+    eventPublisher.publishEvent(new OrderCreated(event.orderId()));
 }
 ```
 

@@ -62,6 +62,14 @@ body {
   margin-bottom: 0.5rem;
 }
 
+.prose h4 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
 .prose h2,
 .prose h3,
 .prose h4 {

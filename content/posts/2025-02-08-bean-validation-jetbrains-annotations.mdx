@@ -60,6 +60,7 @@ JSpecify와 Checker Framework는 nullness, Kotlin과 Spring 문서는 nullabilit
 Lombok을 빼면 모두 **코드를 보는 도구에게 주는 정보**다.
 실행 중에는 아무것도 하지 않는다.
 예를 들어 `void setName(@NotNull String name)`에 `setName(null)`을 넣으면 IntelliJ가 경고를 띄우지만, 실행하면 그대로 null이 들어간다.
+(IntelliJ 자체 빌드로 컴파일하면 null 검사 코드를 넣어 주기도 한다. Gradle이나 Maven 빌드에는 들어가지 않는다)
 
 > IntelliJ IDEA recognizes popular Java annotations and takes them into account when analyzing code
 > — [Annotations | IntelliJ IDEA Documentation](https://www.jetbrains.com/help/idea/annotating-source-code.html)

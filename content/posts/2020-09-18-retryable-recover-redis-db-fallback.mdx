@@ -21,6 +21,16 @@ tags: ["spring", "cache", "redis"]
 ## 2. 의존성 추가
 ```
 implementation ("org.springframework.retry:spring-retry")
+implementation ("org.springframework.boot:spring-boot-starter-aop")
+```
+
+그리고 설정 클래스에 @EnableRetry 를 꼭 붙여줘야 한다. 없으면 @Retryable 과 @Recover 가 그냥 무시된다.
+```java
+@EnableRetry
+@EnableCaching
+@Configuration
+public class CacheRetryConfig {
+}
 ```
 
 

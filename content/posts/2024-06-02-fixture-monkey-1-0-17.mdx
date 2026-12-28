@@ -42,7 +42,7 @@ invariant나 post-condition을 더 중요하게 보고 있었기 때문이다.
 
 ### 3. 타입 세이프하지 않음
 
-아래처럼 `id`를 고정해도, 프로퍼티명이 바뀌면 감지하지 못한다.
+맨 위 예시처럼 `id`를 고정해도, 프로퍼티명이 바뀌면 감지하지 못한다.
 이 역시 간헐적으로 실패한다.
 
 ## 그럼에도 Fixture Monkey
@@ -90,16 +90,16 @@ then(actual.items()).hasSizeGreaterThanOrEqualTo(1);
 
 공식 문서가 한글이고 네이버 오픈소스라는 점에서 정이 간다.
 
-- https://naver.github.io/fixture-monkey/v1-0-0-kor/docs/introduction/overview/
+- https://naver.github.io/fixture-monkey/ko/docs/1.0.x/introduction/overview
 
 예를 들어, 아래 문서를 참고해서
 `@Column`의 nullable을 기준으로 nullability를 제어한 적이 있다.
 
-- https://naver.github.io/fixture-monkey/v1-0-0-kor/docs/fixture-monkey-options/customization-options/#nullinjectgenerator
+- https://naver.github.io/fixture-monkey/ko/docs/1.0.x/fixture-monkey-options/customization-options#nullinjectgenerator
 
 아래 문서를 보면 `@Column`의 size를 활용해 제어할 수도 있을 것 같다.
 
-- https://naver.github.io/fixture-monkey/v1-0-0-kor/docs/fixture-monkey-options/customization-options/#%ec%96%b4%eb%85%b8%ed%85%8c%ec%9d%b4%ec%85%98%ec%9d%84-%ec%82%ac%ec%9a%a9%ed%95%b4-java-%ea%b8%b0%eb%b3%b8-%ed%83%80%ec%9e%85-%ec%a0%9c%ec%95%bd-%ec%b6%94%ea%b0%80%ed%95%98%ea%b8%b0
+- https://naver.github.io/fixture-monkey/ko/docs/1.0.x/fixture-monkey-options/customization-options#%EC%96%B4%EB%85%B8%ED%85%8C%EC%9D%B4%EC%85%98%EC%9D%84-%EC%82%AC%EC%9A%A9%ED%95%B4-java-%EA%B8%B0%EB%B3%B8-%ED%83%80%EC%9E%85-%EC%A0%9C%EC%95%BD-%EC%B6%94%EA%B0%80%ED%95%98%EA%B8%B0
 
 ## 결론
 

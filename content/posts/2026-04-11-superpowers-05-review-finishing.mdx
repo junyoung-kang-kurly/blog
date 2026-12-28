@@ -391,15 +391,15 @@ Pairs with:
 
 ## 4. 시리즈 회고 -- 전체 순환 구조
 
-### 14개 스킬의 순환
+### 13개 스킬의 순환
 
-5편에 걸쳐 분석한 14개 스킬이 하나의 순환을 형성한다.
+5편에 걸쳐 분석한 13개 스킬이 하나의 순환을 형성한다.
 
 ![1편 디스패치부터 2편 설계, 3편 계획과 실행, 4편 품질, 5편 리뷰와 마무리를 지나 새 작업에서 다시 1편으로 도는 스킬 순환](../../public/images/posts/2026-04-11-superpowers-05-review-finishing/03-series-cycle.svg)
 
 마지막 노드에서 다시 첫 번째 노드로 돌아간다. finishing-a-development-branch가 브랜치를 정리하면, 새 작업이 시작되고, using-superpowers가 다시 스킬을 디스패치한다.
 
-이 14개 외에 직접 다루지 않았지만 순환에 참여하는 스킬이 두 개 있다:
+이 13개 외에 직접 다루지 않았지만 순환에 참여하는 것이 두 개 있다:
 - **writing-skills** -- 새 스킬을 만들거나 기존 스킬을 수정할 때
 - **code-reviewer** -- requesting-code-review가 디스패치하는 서브에이전트 템플릿
 
@@ -439,6 +439,6 @@ Called by:
 
 ## 마무리
 
-5편에 걸쳐 superpowers의 14개 스킬을 해부했다. using-superpowers의 1% 규칙에서 시작해, brainstorming의 HARD-GATE, writing-plans의 No Placeholders 철학, executing-plans의 배치 실행, subagent-driven-development의 서브에이전트 디스패치, dispatching-parallel-agents의 병렬 처리, using-git-worktrees의 격리, test-driven-development의 Red-Green-Refactor, systematic-debugging의 4-phase 프로세스, verification-before-completion의 증거 기반 완료, requesting-code-review의 컨텍스트 템플릿, receiving-code-review의 performative agreement 금지, finishing-a-development-branch의 4가지 경로까지.
+5편에 걸쳐 superpowers의 스킬 14개 중 13개를 해부했다. using-superpowers의 1% 규칙에서 시작해, brainstorming의 HARD-GATE, writing-plans의 No Placeholders 철학, executing-plans의 배치 실행, subagent-driven-development의 서브에이전트 디스패치, dispatching-parallel-agents의 병렬 처리, using-git-worktrees의 격리, test-driven-development의 Red-Green-Refactor, systematic-debugging의 4-phase 프로세스, verification-before-completion의 증거 기반 완료, requesting-code-review의 컨텍스트 템플릿, receiving-code-review의 performative agreement 금지, finishing-a-development-branch의 4가지 경로까지.
 
 이 스킬들은 결국 하나의 질문에 답한다: LLM에게 복잡한 작업을 맡길 때 품질을 어떻게 보장하는가? superpowers의 답은 프로세스를 프롬프트로 코드화하는 것이다. 합리화를 사전 차단하고, 증거를 요구하고, sycophancy를 금지하고, 각 단계의 전이 규칙을 선언한다. 스킬은 에이전트의 능력을 확장하는 것이 아니라, 에이전트의 실패 모드를 체계적으로 차단하는 장치다.

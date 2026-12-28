@@ -40,7 +40,10 @@ mas search KakaoTalk
 # 출력 예시:
 # 869223134  KakaoTalk (2.9.3)
 
-# 앱 설치 (ID 사용)
+# 앱 설치 (ID 사용). 처음 받는 앱은 get
+mas get 869223134
+
+# 전에 받은 적이 있는 앱은 install
 mas install 869223134
 ```
 
@@ -74,9 +77,6 @@ mas upgrade [APP_ID]
 ### 계정 관리
 
 ```bash
-# 현재 로그인된 Apple ID 확인
-mas account
-
 # 로그아웃
 mas signout
 ```

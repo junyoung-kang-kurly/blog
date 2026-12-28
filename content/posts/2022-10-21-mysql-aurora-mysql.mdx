@@ -26,7 +26,7 @@ tags: ["mysql", "aws", "transaction"]
 
 
 MySQL 을 쓰다보면 대부분 InnoDB 를 사용하기 때문에 `REPEATABLE READ` 가 채택되고 있다고 보면 될 것이다.
-근데 재미있는 점은 (2) 의 내용인데, `REPEATABLE READ` 가 강제된다는 것이다. 
+근데 (2) 는 바이너리 로그 포맷이 `STATEMENT` 일때의 얘기이다. `ROW` 나 `MIXED` 라면 `READ COMMITTED` 도 쓸수 있다. 
 
 #### Aurora MySQL 의 읽기 인스턴스도 REPEATABLE READ 가 강제된다.
 
@@ -39,7 +39,7 @@ MySQL 을 쓰다보면 대부분 InnoDB 를 사용하기 때문에 `REPEATABLE R
 
 **[중요 내용 추가!]**
 아래에 따르면 2020년 1월에 읽기 인스턴스도 5.7 이상이면 `READ COMMITTED` 를 지원 한다고 한다.
-https://aws.amazon.com/ko/about-aws/whats-new/2020/01/amazon-aurora-supports-the-read-committed-isolation-level-on-read-replicas/
+https://aws.amazon.com/about-aws/whats-new/2020/01/amazon-aurora-supports-the-read-committed-isolation-level-on-read-replicas/
 
 
 
@@ -62,10 +62,10 @@ https://aws.amazon.com/ko/about-aws/whats-new/2020/01/amazon-aurora-supports-the
 
 ### 결론
 1. 기본값은 `REPEATABLE READ` 가 맞다. 
-2. 바이너리로그를 활성화 하면 `REPEATABLE READ` 이상으로 강제 된다.
-3. `REPEATABLE READ` 는 계륵같은 존재 이지만, 어짜피 변경도 불가능한데다 OLTP 에서 딱히 성능 하락이 많지 않으니  그냥 쓰고 있다
+2. 바이너리로그 포맷이 `STATEMENT` 라면 `REPEATABLE READ` 이상을 써야 한다. (`ROW`, `MIXED` 는 상관없다)
+3. `REPEATABLE READ` 는 계륵같은 존재 이지만, OLTP 에서 딱히 성능 하락이 많지 않으니  그냥 쓰고 있다
 4. Aurora MySQL 도 읽기 인스턴스에 대해서는 `REPEATABLE READ` 가 강제됐었다.
-5. 다만 2020/01 에 `READ COMMITTED` 도 지원 하도록 변경되었다. (혹시 2번 제약도 풀렸을수도..)
+5. 다만 2020/01 에 `READ COMMITTED` 도 지원 하도록 변경되었다.
 
 `REPEATABLE READ` 는 신경 써야 할게 좀 많은것 같다.
 MVCC와 undo영역도 알아야하고, Gap Lock 에 대해서도 알아야 한다.

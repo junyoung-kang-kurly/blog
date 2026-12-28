@@ -69,7 +69,6 @@ brew bundle --file=~/dotfiles/Brewfile
 ```ruby
 # Tap 저장소 추가
 tap "aws/tap"
-tap "homebrew/cask-fonts"
 tap "homebrew/autoupdate"
 
 # CLI 도구 설치
@@ -181,7 +180,7 @@ brew bundle --file=~/dotfiles/Brewfile.work
 
 - **mas-cli 필요**: `brew install mas`로 먼저 설치해야 한다.
 - **App Store 로그인**: mas 사용 전 로그인 상태여야 한다.
-- **Cask 업데이트**: `brew bundle`은 기본적으로 cask를 자동 업데이트하지 않는다.
+- **Cask 업데이트**: 스스로 업데이트하는 cask(Chrome, Slack 등)는 `brew bundle`이 기본으로 건너뛴다. 같이 올리려면 `greedy: true`를 붙인다.
 - **권한 문제**: 일부 cask는 관리자 권한이 필요할 수 있다.
 
 ## 참고 자료

@@ -16,7 +16,7 @@ TINYTEXT 등등 모두 가변길이라 문자열 저장하는데 저장공간을
 text
 - 최대크기 65535 캐릭터로 고정
 - `2+c` 바이트 디스크공간을 차지한다. (c=character length를 말함. 길이를 저장하기 위해 varchar보다 1바이트 정도 더 쓸수 있다.)
-- 인덱스의 일부가 될수 없다. (근데 gin 인덱스같은걸 걸수 있긴 하다. b-tree 얘기일듯)
+- 컬럼 전체로는 b-tree 인덱스를 걸수 없다. (앞부분 길이를 지정한 prefix index 는 가능하다)
 
 
 varchar(M)
@@ -32,6 +32,7 @@ varchar(M)
 ## temporary table 사용시 비교
 그러나 성능면에서 차이가 나는경우가 발생할수 있다.
 temporary table 만들때 TEXT는 disk에서, varchar는 memory에서 처리한다고 한다.
+(예전 버전 기준이다. 요즘 기본인 TempTable 엔진은 TEXT도 memory에서 처리할수 있다)
 
 출처 : [Performance difference between Text and Varchar in Mysql
 ](https://dba.stackexchange.com/questions/222176/performance-difference-between-text-and-varchar-in-mysql)
@@ -61,8 +62,8 @@ mysql의 경우 저장 방식에 따른 차이가 있을것 같다.
 이외에는 거의 비슷한것 같다.
 그럼에도 1차적으로 varchar 를 택하는게 안전해 보인다.
 
-1. 언제 b-tree 인덱스를 걸게 될지도 모르는데 text는 걸수 없음
+1. 언제 b-tree 인덱스를 걸게 될지도 모르는데 mysql의 text는 앞부분 길이를 지정해서만 걸수 있음
 2. 255바이트 이하의 짧은 문자열이면 text가 1바이트 정도 손해봄 
-3. text는 temparary table 을 쓸때 disk 에서 처리 함. 
+3. text는 temparary table 을 쓸때 disk 에서 처리 함. (예전 버전 기준)
     3-1. 근데 이건 varchar(1000) 무리해서 메모리 로드를 시도 하는걸로 보이기도 하고.. 잘 모르겠다.
 4.  varchar의 길이 제한 거는게 제약처럼 보이기도 하지만, 일종에 validation 이기도 함.

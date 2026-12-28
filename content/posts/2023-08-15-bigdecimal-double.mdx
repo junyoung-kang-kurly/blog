@@ -64,7 +64,7 @@ double이라면 오차는 최소 10자리 이상 일 것이다.
 ### 자리수를 15자 정도로 제한해서 double을 쓸수 있다.
 
 https://devlog-wjdrbs96.tistory.com/254 에서는 double은 15~16 자리를 넘어가면 정밀도가 떨어진다고 한다.
-다음과 같이 실제로 테스트해보니 16자리까지 정상적으로 표기되다가 17자리부터 잘못 표기되었다.
+다음과 같이 실제로 테스트해보니 정수부까지 합쳐서 16자리까지 정상적으로 표기되다가 17자리부터 잘못 표기되었다.
 정수부를 늘려도 마찬가지로 정밀도가 떨어진다.
 ![](/images/posts/6b158b02-0c41-496e-86b3-bffa8ee97d88-image.png)
 
@@ -93,6 +93,7 @@ https://als2019.tistory.com/15 에 따르면, 6자리는 10cm, 7자리는 1cm의
 ![](/images/posts/70beb8b6-e5e4-48e6-9015-2d955da7a512-image.png)
 
 BigDecimal과 double의 벤치마크
+(double 쪽은 JIT 최적화 때문에 실제보다 작게 나왔을수 있다)
 
 ![실행 시간이 double 0.335ns, BigDecNoRecip 301.909ns, BigDecimal 356.031ns인 벤치마크 막대 차트](../../public/images/posts/2023-08-15-bigdecimal-double/02-benchmark.svg)
 

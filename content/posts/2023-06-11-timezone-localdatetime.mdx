@@ -23,7 +23,7 @@ LocalDateTime은 Zone 정보가 필요없다.
 이 외에도 타임존을 모르고 싶은 케이스는 얼마든지 있다.
 
 ### KST 와 UTC
-LocalDateTime을 즐겨 쓰기 때문에 타임존도 Asia/seoul 으로 설정 하는것을 선호한다.
+LocalDateTime을 즐겨 쓰기 때문에 타임존도 Asia/Seoul 으로 설정 하는것을 선호한다.
 만약 UTC 서버에서 LocalDateTime.now() 으로 로그를 찍으면 9시간 전으로 보이게 된다. (물론 로깅 시각도)
 > JVM 옵션으로 강제로 UTC로 실행해보면 알수있다 (java -Duser.timezone=UTC -jar app.jar)
 
@@ -31,7 +31,7 @@ LocalDateTime을 즐겨 쓰기 때문에 타임존도 Asia/seoul 으로 설정 �
 
 
 하지만 UTC냐 KST냐는 선택의 영역이다. 
-의외로 UTC 추종자도 은근히 많기 때문인데, 이유는 Asia/seoul은 옵션이다보니 누락가능성이 있기 때문이다.
+의외로 UTC 추종자도 은근히 많기 때문인데, 이유는 Asia/Seoul은 옵션이다보니 누락가능성이 있기 때문이다.
 
 예1. 
 DB에 UTC 시각을 넣어두는 케이스

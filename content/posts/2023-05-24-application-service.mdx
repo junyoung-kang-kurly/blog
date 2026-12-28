@@ -189,8 +189,8 @@ adaptor 계층을 제외한 어플리케이션 내부의 모든 언어를 써도
 2. Entity는 lazy loading을 지원해야 한다.
 
     
-> [컬렉션지향 vs 영속성 지향 비교](https://infondgndg91.blogspot.com/2020/05/ddddomain-driven-design-repository.html).
-> 암시적 추적이라고 표현하고 있는데 JPA 의 더티체킹정도를 떠올리면 된다
+> 컬렉션 지향은 꺼내온 객체를 고치기만 해도 저장소가 변경을 알아서 추적하고, 영속성 지향은 save 를 직접 불러줘야 한다.
+> 컬렉션 지향의 암시적 추적은 JPA 의 더티체킹정도를 떠올리면 된다
 
 두 문제 모두 Entity가 기술적 용어인 `@Transacional`과 밀접한 커플링이 있다는데 있다.
 

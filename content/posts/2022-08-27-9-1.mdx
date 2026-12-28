@@ -7,7 +7,7 @@ category: "testing"
 tags: ["msa", "book"]
 ---
 출처 :
-[마이크로서비스 패턴 (책)](https://book.interpark.com/product/BookDisplay.do?_method=detail&sc.prdNo=327004203&gclid=Cj0KCQjwr4eYBhDrARIsANPywCiIy7f3znP0OUHFa2Euj-9xuExBlzLjJ6-2qvMWWNkFocBCeIn3cKIaAr81EALw_wcB)
+[마이크로서비스 패턴 (책)](https://www.yes24.com/Product/Goods/86542732)
 
 
 큰 모놀리식 애플리케이션은 테스트하기 아주 어렵다.
@@ -145,7 +145,7 @@ mock controller 테스트 이다.
 
 ### 서비스 테스트: 스프링 클라우드 컨트랙트
 
-Pact 프레임워크군 중 하나.
+Pact 와 함께 많이 쓰이는 컨슈머 계약 테스트 프레임워크.
 그루비 DSL 작성 가능.
 
 ![컨슈머가 쓴 계약으로 프로바이더가 주문 서비스를 검증한 뒤 메이븐 저장소에 발행하고, 컨슈머가 그 jar로 게이트웨이 테스트를 작성하는 순서](../../public/images/posts/2022-08-27-9-1/04-spring-cloud-contract-flow.svg)
@@ -157,7 +157,7 @@ Pact 프레임워크군 중 하나.
 4. 주문서비스 팀이 발행한 jar 를 내려받아, API 게이트웨이 테스트를 작성한다.
 
 컨슈머 쪽에서 효용성
-- 모키토로 스텁해서 주문 서비스 동작을 시뮬레이션 하는 용도로 사용
+- WireMock 으로 스텁해서 주문 서비스 동작을 시뮬레이션 하는 용도로 사용
 - API 가 실제로 발행이 안되어도 개발이 가능
 
 프로바이더 쪽에서 효용성
@@ -197,10 +197,10 @@ org.springframework.cloud.contract.spec.Contract.make {
 
 `독립 단위 테스트` vs `공동 단위 테스트`?
 
-독립 단위 테스트 (어디에도 속하지 않는 비즈니스 로직을 구현한 클래스, 즉 도메인 서비스)
+독립 단위 테스트 (디펜던시를 mock 으로 대체해서 테스트)
 - 컨트롤러, 서비스, 인/아웃바운드 메시징 게이트웨이
 
-공동 단위 테스트 (사가처럼 여러 서비스에 걸쳐있는경우)
+공동 단위 테스트 (디펜던시를 실제 객체 그대로 함께 테스트)
 - 엔티티, 밸류, 사가
 
 
@@ -219,7 +219,8 @@ public class OrderTest {
 
   @Test
   public void shouldCalculateTotal() {
-     order.getOrderTotal());
+     assertEquals(CHICKEN_VINDALOO_PRICE.multiply(CHICKEN_VINDALOO_QUANTITY),
+       order.getOrderTotal());
   }
 
   ...

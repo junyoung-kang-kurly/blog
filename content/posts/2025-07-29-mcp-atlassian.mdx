@@ -41,7 +41,7 @@ streamable-http는 포트로 띄워두고, 재시작이나 테스트가 훨씬 �
 
 ### 3. transport 수정
 
-`main` 함수는 `transport` 시스템 변수를 받는다.
+`main` 함수는 `--transport` 옵션을 받는다.
 streamable-http로 실행하려면 transport를 수정한다.
 
 ```python
@@ -64,6 +64,7 @@ if __name__ == "__main__":
 ### 5. MCP 연결 확인
 
 마지막으로 연결 상태를 확인한다.
+왼쪽 아래 기록에 `Connected` 가 찍혔으면 성공이다.
 
 ![](/images/posts/2a0819ef-92b7-48df-b380-ced4461ca3f7-image.png)
 

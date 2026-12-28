@@ -49,10 +49,12 @@ export function SeriesNavigation({ seriesInfo }: SeriesNavigationProps) {
         {prevPost ? (
           <Link
             href={`/posts/${prevPost.slugAsParams}`}
-            className="flex min-w-0 items-center gap-1 text-sm text-gray-500 hover:text-gray-900"
+            className="flex min-w-0 max-w-[48%] items-center gap-1 text-sm text-gray-500 hover:text-gray-900"
           >
             <span>←</span>
-            <span className="min-w-0 truncate max-w-[150px]">{prevPost.title}</span>
+            <span className="min-w-0 truncate">
+              {prevPost.seriesOrder}. {prevPost.title}
+            </span>
           </Link>
         ) : (
           <div />
@@ -61,9 +63,11 @@ export function SeriesNavigation({ seriesInfo }: SeriesNavigationProps) {
         {nextPost ? (
           <Link
             href={`/posts/${nextPost.slugAsParams}`}
-            className="flex min-w-0 items-center gap-1 text-sm text-gray-500 hover:text-gray-900"
+            className="flex min-w-0 max-w-[48%] items-center gap-1 text-sm text-gray-500 hover:text-gray-900"
           >
-            <span className="min-w-0 truncate max-w-[150px]">{nextPost.title}</span>
+            <span className="min-w-0 truncate">
+              {nextPost.seriesOrder}. {nextPost.title}
+            </span>
             <span>→</span>
           </Link>
         ) : (
