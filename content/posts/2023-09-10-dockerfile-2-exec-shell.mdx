@@ -1,6 +1,6 @@
 ---
 title: "Dockerfile 명령어 실행 형식 2가지 Exec, Shell  "
-description: "Exec 형식  (e.g RUN \"echo\", \"hello\")Shell 형식  (e.g RUN echo hello)CMD, RUN, ENTRYPOINT는 2가지 명령어 실행 형식을 지원하고 있다.셸에서 실행되냐 아니냐의 차이 이다. (Exec는 컨테이너 프로세스에서 실"
+description: "Dockerfile의 CMD, RUN, ENTRYPOINT를 적는 Exec 형식과 Shell 형식의 차이."
 date: "2023-09-10"
 published: true
 category: "infra"
@@ -45,5 +45,10 @@ Exec는 언제쓰지?
 검색결과, 일반적으로 Exec 형식이 안전해보이고 권장된다.
 셸 실행이 필요하다면 스크립트를 실행하는 형식으로 만들자.
 
-![](/images/posts/6fa2c8f5-59c8-41dd-9b61-02319d4fbe64-image.png)
+| 명령어 | 권장 형식 | 이유 |
+|--------|-----------|------|
+| RUN | Shell | 셸 기능을 쓸수 있어서 |
+| ENTRYPOINT | Exec | 신호 트래핑 때문에 |
+| CMD | Exec | 신호 트래핑 때문에 |
+
 출처 : https://emmer.dev/blog/docker-shell-vs.-exec-form/

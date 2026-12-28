@@ -1,6 +1,6 @@
 ---
 title: "Kafkaproducer 동기, 비동기 속도 비교"
-description: "로컬에 카프카를 설치하고 동기와 비동기 코드 속도차이를 비교 하려고 한다.결과부터 얘기 하자면1만개 처리시 속도차이는 100배 넘게 차이가 났다. (9987519583 / 074682958 = 113.73)상대적인 속도로는 async가 매우 빨라지면 최대 300배도 차"
+description: "카프카 프로듀서를 동기와 비동기로 1만건씩 보내서 속도를 비교해 봤다."
 date: "2022-09-12"
 published: true
 category: "messaging"
@@ -20,6 +20,7 @@ ns         %     Task name
 074682958  001%  synchronous
 9987519583  099%  asynchronous
 ```
+> StopWatch 이름을 서로 반대로 붙였다. 위 결과의 synchronous 가 비동기(`send`)이고, asynchronous 가 동기(`send().get()`)이다.
 
 상대적인 속도로는 async가 매우 빨라지면 최대 300배도 차이가 났었기 때문에 큰 의미가 없을수 있다.
 절대적인 속도만  합격해도 좋을텐데, 보면 거의 10초에 육박한다.

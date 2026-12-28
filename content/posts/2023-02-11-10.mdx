@@ -1,6 +1,6 @@
 ---
 title: "인덱싱 (10분 테코톡)"
-description: "아래와 같이 한쪽으로 노드가 늘어날수 있다.높이(뎁스) 가 다르다. (한쪽으로 편향적이다)이러면 26을 찾을때는 2뎁스, 18을 찾을때는 4뎁스가 된다.그래서 나온것이 B-tree 인덱스.높이가 같다. (밸런스)B-tree 인덱스는 clustered index, non"
+description: "clustered index와 non-clustered index의 구조, 그리고 삽입할때 일어나는 페이지 분할."
 date: "2023-02-11"
 published: true
 category: "database"
@@ -72,7 +72,7 @@ clustreed-index 를 균형있게 재정렬 해야 되는데, 이는 곧`데이�
 대신에 인덱스는 정렬되어 있다.
 그래서 사이 사이에 값이 들어올때는 clustered index 와 마찬가지로 페이지 분할이라던지 노드 재정렬이 발생한다. 
 그래도 비교적 clustered index 보다는 오버헤드가 적다.
-하지만 조회는 리프페이지에 주소를 갖고있으므로 한번 더 가져와야해서 
+하지만 조회는 리프페이지에 주소를 갖고있으므로 한번 더 가져와야해서 조금 느리다.
 
 ### non-clustred index 요약
 1. non-clustered의 리프에는 clustered와 달리 데이터가 있진 않다. 데이터페이지의 주소를 가지고 있다.

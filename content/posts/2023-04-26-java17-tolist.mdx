@@ -1,6 +1,6 @@
 ---
 title: "안쓸 이유가 없는 Java17 - toList"
-description: "16부터 toList가 생겼다.단순히 간결한것 정도로만 알고있었는데 다음과 같은 차이가 있다.원문 링크 : https&#x3A;//binux.tistory.com/146수정이 불가능하다는 장점이 있다.기왕이면 Null도 불허용 했음 더 좋았을텐데 ㅎㅎ"
+description: "Java 16부터 생긴 Stream.toList()는 단순히 짧기만 한 게 아니다."
 date: "2023-04-26"
 published: true
 category: "java-spring"
@@ -10,8 +10,12 @@ tags: ["java"]
 단순히 간결한것 정도로만 알고있었는데 다음과 같은 차이가 있다.
 
 
+| | 수정 | Null 값 |
+|---|---|---|
+| `collect(Collectors.toList())` | 허용 | 허용 |
+| `collect(Collectors.toUnmodifiableList())` | 불가능 | 불가능 |
+| `toList()` | **불가능** | 허용 |
 
-![](/images/posts/0650a162-66aa-4dd9-8060-9fce0c8ff3ea-image.png)
 > 원문 링크 : https://binux.tistory.com/146
 
 수정이 불가능하다는 장점이 있다.

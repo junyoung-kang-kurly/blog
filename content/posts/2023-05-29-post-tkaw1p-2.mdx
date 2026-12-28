@@ -1,6 +1,6 @@
 ---
 title: "아웃박스 메시지를 삭제할때 유의할점"
-description: "KafkaProducer는 물론, spring-kafka의 KafkaTemplate도 send할때는 비동기적으로 처리된다.대체로 Kafka로 메세지를 발행할때 굳이 반환값이 궁금할 일은 없다.하지만 때론, \"정확히 브로커까지 전달이 되었는지\" 판별이 필요할 때가 있다."
+description: "send()는 비동기인데 호출하고 바로 아웃박스를 지워도 될까?"
 date: "2023-05-29"
 published: true
 category: "messaging"

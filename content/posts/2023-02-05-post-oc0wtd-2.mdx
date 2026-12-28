@@ -1,6 +1,6 @@
 ---
 title: "레디스 자료구조별 사용"
-description: "출처 : https&#x3A;//blog.bytebytego.com/i/95179881/how-can-redis-be-used"
+description: "레디스 자료구조마다 어디에 쓰기 좋은지 한 장으로 요약."
 date: "2023-02-05"
 published: true
 category: "database"
@@ -8,5 +8,17 @@ tags: ["redis", "data-structure"]
 ---
 출처 : https://blog.bytebytego.com/i/95179881/how-can-redis-be-used
 
+![레디스 자료구조별 사용처를 정리한 ByteByteGo 인포그래픽](/images/posts/a67921d3-d39e-4479-9429-83f2acb90beb-image.png)
 
-![](/images/posts/a67921d3-d39e-4479-9429-83f2acb90beb-image.png)
+그림에 나온 사용처와 자주 쓰는 명령어를 같이 적어보면 다음과 같다.
+
+| 자료구조 | 어디에 쓰나 | 명령어 |
+|----------|-------------|--------|
+| String | 세션, 캐시, 분산락 | `SET` `GET` `SET NX` |
+| Int | 카운터, Rate Limiter, 글로벌 ID | `INCR` `INCRBY` |
+| Hash | 장바구니 | `HSET` `HINCRBY` |
+| Bitmap | 유저 리텐션 | `SETBIT` `BITCOUNT` |
+| List | 메세지 큐 | `LPUSH` `BRPOP` |
+| ZSet | 랭킹 | `ZADD` `ZREVRANGE` |
+
+Int는 별도의 자료구조는 아니고, String에 숫자를 넣어두면 `INCR` 같은 명령어를 쓸수 있는것이다.

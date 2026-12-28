@@ -1,13 +1,32 @@
 ---
 title: "마틴파울러가 말하는 DTO 패턴과 LocalDTO"
-description: " DTO : https://martinfowler.com/eaaCatalog/dataTransferObject.html  Local DTO : https://martinfowler.com/bliki/LocalDTO.html "
+description: "DTO는 비싼 원격 호출을 위한 것이다. 로컬에서 쓰는 DTO에 대한 마틴 파울러의 의견."
 date: "2023-10-09"
 published: true
 category: "architecture"
 tags: ["api-design"]
 ---
+마틴 파울러의 글 2개를 묶어서 요약한다.
 
-DTO : https://martinfowler.com/eaaCatalog/dataTransferObject.html
+- DTO : https://martinfowler.com/eaaCatalog/dataTransferObject.html
+- Local DTO : https://martinfowler.com/bliki/LocalDTO.html
 
-Local DTO : https://martinfowler.com/bliki/LocalDTO.html
+## DTO는 원격 호출 때문에 나왔다
 
+원격 인터페이스는 호출 한번 한번이 비싸다.
+그래서 호출 횟수를 줄이려고, 필요한 데이터를 한번에 담아 옮기는 객체가 DTO다.
+이름 그대로 데이터를 **전송(Transfer)** 하기 위한 객체다.
+
+## 로컬에서는 굳이 필요 없다
+
+같은 프로세스 안이라면 호출이 비싸지 않으니 DTO를 쓸 이유도 없어진다.
+오히려 해롭다고까지 말한다.
+
+- 원격용으로 뭉뚱그린 API는 쓰기 더 어렵다.
+- 도메인 모델에서 DTO로 옮기는 매핑 비용이 크다.
+- "나중에 분산할지도 모르니까" 미리 만들어두는것도 반대한다. 필요해지면 그때 추가하면 된다.
+
+## 그래도 로컬 DTO가 쓸모 있는 경우
+
+1. 화면에서 필요한 모델과 도메인 모델이 많이 다를때. (단, 차이가 나는 화면에만)
+2. 멀티쓰레드에서 격리된 영역끼리 메세지 큐로 데이터를 주고받을때.

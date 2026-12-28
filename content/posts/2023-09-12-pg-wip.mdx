@@ -1,18 +1,44 @@
 ---
-title: "PG 플래닝 [wip]"
-description: "쿼리플래닝 : https&#x3A;//www.postgresql.org/docs/current/runtime-config-query.html쿼리성능분석하기 : https&#x3A;//seunghyunson.tistory.com/20"
+title: "PostgreSQL 쿼리 플래닝"
+description: "PostgreSQL 플래너가 비용을 계산하는 방법과 비용 상수, 참고 링크 모음."
 date: "2023-09-12"
 published: true
 category: "database"
 tags: ["postgresql", "performance"]
 ---
+PostgreSQL은 쿼리를 실행하기 전에 여러 플랜의 비용(cost)을 계산해 보고 가장 싼 것을 고른다.
+`EXPLAIN` 했을때 나오는 `cost=0.00..445.00` 이 그 숫자다.
 
-쿼리플래닝 : 
-https://www.postgresql.org/docs/current/runtime-config-query.html#RUNTIME-CONFIG-QUERY-CONSTANTS
+## 비용은 어떻게 계산되나
 
+공식문서의 예시가 제일 이해하기 쉽다.
+row 10000개가 345개 페이지에 들어있는 `tenk1` 테이블을 풀스캔하면 비용은 다음과 같다.
 
-쿼리성능분석하기 : 
-https://seunghyunson.tistory.com/20
+```
+(읽은 페이지 수 * seq_page_cost) + (읽은 row 수 * cpu_tuple_cost)
+= (345 * 1.0) + (10000 * 0.01)
+= 445
+```
 
-튜닝옵션 : 
-https://blog.naver.com/qhanfckwsmsd/221534225572
+실제 시간(ms)이 아니라 플랜끼리 비교하기 위한 상대적인 점수다.
+
+## 비용 상수
+
+| 옵션 | 기본값 | 의미 |
+|------|--------|------|
+| `seq_page_cost` | 1.0 | 페이지를 순서대로 1개 읽는 비용 |
+| `random_page_cost` | 4.0 | 페이지를 띄엄띄엄 1개 읽는 비용 |
+| `cpu_tuple_cost` | 0.01 | row 1개를 처리하는 비용 |
+| `cpu_index_tuple_cost` | 0.005 | 인덱스 엔트리 1개를 처리하는 비용 |
+| `cpu_operator_cost` | 0.0025 | 연산자나 함수를 1번 실행하는 비용 |
+
+눈여겨볼건 `random_page_cost` 가 `seq_page_cost` 의 4배라는 점이다.
+인덱스 스캔은 테이블을 띄엄띄엄 읽으니, 가져올 row가 많아지면 차라리 풀스캔이 싸다고 판단한다.
+인덱스를 걸었는데도 안타는 이유 중 하나다.
+
+## 참고 링크
+
+- 쿼리플래닝 : https://www.postgresql.org/docs/current/runtime-config-query.html#RUNTIME-CONFIG-QUERY-CONSTANTS
+- EXPLAIN 읽는법 : https://www.postgresql.org/docs/current/using-explain.html
+- 쿼리성능분석하기 : https://seunghyunson.tistory.com/20
+- 튜닝옵션 : https://blog.naver.com/qhanfckwsmsd/221534225572
